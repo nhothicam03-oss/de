@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3DiS — Texture đầu</title>
+<style>
+:root{color-scheme:dark;--bg:#101116;--panel:#191b24;--panel2:#222531;--line:#303442;--text:#f4f5f8;--muted:#9da3b4;--accent:#9a83ff;--green:#66d6a3;--red:#ff8585}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,system-ui,Segoe UI,sans-serif;display:flex;flex-direction:column}
+button,input,select{font:inherit}button{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--panel2);color:var(--text);cursor:pointer;font-weight:650}button:hover{border-color:var(--accent)}button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:var(--accent);border-color:var(--accent);color:#171322}
+select,input[type=text]{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px;outline:none}
+input[type=range]{width:100%;accent-color:var(--accent);padding:0;margin:2px 0;touch-action:pan-y}@media(pointer:coarse){input[type=range]{height:36px}}
+label{display:block;color:var(--muted);font-size:12px;margin:0 0 4px}a{color:#c2b5ff;text-decoration:none}.muted{color:var(--muted)}
+header{height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--line);background:#14151c}
+.brand{font-weight:850;font-size:17px}.brand span{color:var(--accent)}.hact{display:flex;gap:14px;align-items:center;font-size:13px}
+.pill{display:inline-flex;padding:4px 8px;border:1px solid #3b6b59;border-radius:20px;color:var(--green);font-size:10px}.pill.off{border-color:#6b3b3b;color:var(--red)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 380px}
+#view{position:relative;min-height:0;overflow:hidden;background:#161820}
+#cv{position:absolute;inset:0}#cv canvas{display:block;width:100%;height:100%;touch-action:none}
+#view.drag{outline:2px dashed var(--accent);outline-offset:-8px}
+#hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#8d93a6;padding:24px;pointer-events:none;line-height:1.6}
+#vbar{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap}#vbar button{padding:5px 9px;font-size:12px;background:#14151ccc}
+#vbar label{display:flex;gap:5px;align-items:center;margin:0;padding:5px 9px;border:1px solid var(--line);border-radius:10px;background:#14151ccc;color:var(--text);font-size:12px;cursor:pointer}
+#panel{border-left:1px solid var(--line);background:var(--panel);overflow:auto;padding:12px}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.card h2{margin:0 0 8px;font-size:14px;display:flex;gap:8px;align-items:center}.card h2 i{font-style:normal;background:var(--accent);color:#171322;border-radius:50%;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1 1 auto}.row>button{flex:1 1 40%}
+.st{margin-top:8px;font-size:12px;color:var(--muted);min-height:16px;word-break:break-word}.st.good{color:var(--green)}.st.bad{color:var(--red)}
+.chk{display:flex;gap:8px;align-items:center;color:var(--text);font-size:13px;margin:4px 0;cursor:pointer}.chk input{width:auto}
+#meshes{max-height:150px;overflow:auto;border:1px solid var(--line);border-radius:9px;padding:4px 8px;background:#151720}
+#meshes .chk{margin:3px 0;font-size:12px}#meshes small{color:var(--muted)}
+#faces{margin-top:8px}#faces:empty{display:none}#faces button{flex:0 0 auto;padding:2px}#faces img{width:48px;height:52px;object-fit:cover;display:block;border-radius:6px}
+#view i.dot{position:absolute;width:20px;height:20px;margin:-10px;border-radius:50%;background:var(--accent);border:2px solid #fff;touch-action:none;cursor:grab}
+#sex button,#presets button{flex:0 0 auto}button[aria-pressed=true]{background:var(--accent);color:#171322}
+.hide{display:none!important}
+@media(max-width:860px){header{height:auto;min-height:56px;flex-wrap:wrap;gap:6px;padding:8px 12px}.hact{flex-wrap:wrap;gap:10px}body{height:auto;min-height:100%}main{grid-template-columns:minmax(0,1fr);grid-template-rows:56vh auto;flex:none}#panel{border-left:0;border-top:1px solid var(--line);overflow:visible}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<header><div class="brand"><span>3DiS</span> / TEXTURE ĐẦU</div>
+ <div class="hact"><span id="gitState" class="pill off">GitHub chưa kết nối</span><a href="./skins.html">🎨 Skin &amp; biểu cảm</a><a href="./custom.html">✦ Custom</a><a href="./library.html">← Kho</a></div></header>
+<main>
+ <section id="view">
+  <div id="cv"></div>
+  <div id="hint">Kéo thả vào đây:<br>① mô hình đầu (.glb .gltf .fbx .obj …)<br>② ảnh khuôn mặt (.png .jpg .webp)<br>Ảnh được chiếu lên mặt từ phía trước</div>
+  <div id="vbar"><button id="bFront" title="Nhìn thẳng vào mặt">👁 Chính diện</button><button id="bSide">↔ Cạnh</button><button id="bBack">Sau</button><label><input type="checkbox" id="cWire"> Lưới</label><label><input type="checkbox" id="cFlat" checked> Sáng phẳng</label><label><input type="checkbox" id="cArrow" checked> Hướng mặt</label></div>
+ </section>
+ <aside id="panel">
+  <div class="card"><h2><i>1</i> Mô hình đầu</h2>
+   <div class="row"><button id="bModel">📂 Chọn file mô hình</button></div>
+   <label style="margin-top:8px">…hoặc lấy đầu gốc từ Kho (danh mục “Đầu”)</label>
+   <select id="libHead"><option value="">— đang tải danh sách —</option></select>
+   <div id="meshWrap" class="hide"><label style="margin-top:8px">Mesh được phủ ảnh (bỏ tick tóc, mắt rời… nếu không muốn đổi)</label><div id="meshes"></div></div>
+   <div class="st" id="stModel">Chưa có mô hình.</div></div>
+
+  <div class="card"><h2><i>2</i> Khuôn mặt (ảnh)</h2>
+   <div class="row"><button id="bImage">🖼 Thêm ảnh</button><button id="noface">Bỏ ảnh</button></div>
+   <div class="row" id="faces"></div>
+   <label>Khoảng cách mắt - miệng</label><input type="range" id="fgap" min="0" max="0.4" step="0.02" value="0">
+   <label style="margin-top:8px">…hoặc dùng ảnh của skin có sẵn: chọn skin nền</label>
+   <select id="libSkin"><option value="">— đang tải danh sách skin —</option></select>
+   <label>Biểu cảm của skin đó</label>
+   <select id="libExpr" disabled><option value="">— chọn skin trước —</option></select>
+   <label style="margin-top:10px">Cỡ ảnh</label><input type="range" id="fsize" min="0.5" max="1.6" step="0.01" value="1">
+   <label>Ảnh lên / xuống</label><input type="range" id="fy" min="-0.5" max="0.5" step="0.005" value="0">
+   <div class="row" style="margin-top:6px"><button id="turn">Xoay hướng mặt 90°</button></div>
+   <div class="st" id="stImage">Chưa có ảnh.</div></div>
+
+  <div class="card"><h2><i>3</i> Nặn mặt</h2><label>Giới tính</label><div class="row" id="sex"></div><label>Dáng mặt</label><div class="row" id="presets"></div><label>Độ đậm dáng</label><input type="range" id="amt" min="0" max="1" step="0.02" value="0.8"><label>Cắt vai: mức cắt dưới cổ (0 = không cắt)</label><input type="range" id="ncut" min="0" max="0.6" step="0.005" value="0"><label>Độ rộng cổ giữ lại</label><input type="range" id="nr" min="0.2" max="1.2" step="0.01" value="0.55"><label>Kéo dài cổ xuống (cần mức cắt lớn hơn 0)</label><input type="range" id="next" min="0" max="0.25" step="0.005" value="0"><div id="msliders"></div><label>Cỡ vùng kéo</label><input type="range" id="size" min="0.08" max="0.7" step="0.01" value="0.25"><label class="chk"><input type="checkbox" id="sym" checked> Đối xứng hai bên</label><label class="chk"><input type="checkbox" id="cDots" checked> Hiện điểm kéo</label><label class="chk"><input type="checkbox" id="neck"> Mô hình có cổ</label><label>Vùng đầu (% từ đỉnh)</label><input type="range" id="head" min="8" max="100" value="100"><div class="row"><button id="mark">Đánh dấu cằm</button><button id="undo">Hoàn tác</button><button id="reset">Đặt lại mặt</button></div><div class="st" id="msg">Kéo các chấm để nặn.</div></div>
+
+  <div class="card"><h2><i>4</i> Xuất / lưu</h2>
+   <label>Tên</label><input type="text" id="name" value="Đầu mới">
+   <div class="row" style="margin-top:8px"><button id="bGlb" class="primary">⬇ Tải GLB</button><button id="bLib">☁ Lưu thông số vào Kho</button><button id="bSkin" title="Lưu ảnh khuôn mặt thành một skin trong Skin &amp; biểu cảm">🎨 Lưu ảnh làm skin</button></div>
+   <div class="st" id="stOut">Lưu vào Kho chỉ ghi thông số (nhẹ, mở lại chỉnh tiếp được); Custom / Studio tự dựng lại. Tải GLB khi cần dùng ở nơi khác.</div></div>
+ </aside>
+</main>
+<input type="file" id="fModel" class="hide" accept=".glb,.gltf,.fbx,.obj,.dae,.stl,.ply,.vrm">
+<input type="file" id="fImage" class="hide" accept="image/*" multiple>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
+import * as K from './js/character-kit.js?v=st1';
+import * as M from './js/model-loader.js';
+import * as SK from './js/skin-kit.js?v=head2';
+import * as HU from './js/head-uv.js?v=hu2';
+import * as HR from './js/head-recipe.js?v=6';
+
+const $ = id => document.getElementById(id);
+const say = (id, msg, type = '') => { const e = $(id); e.textContent = msg; e.className = 'st ' + type; };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const MAX_TEX = 2048, INDEX = 'library/assets.json';
+const FACE_RE = /face|head|skin|mặt|đầu|dau\b|\bda\b/i, HAIR_RE = /hair|tóc|toc/i, FEAT_RE = /eye|mắt|pupil|iris|mouth|miệng|teeth|nose|mũi|brow|lash/i;
+
+/* ---------------- Cảnh 3D ---------------- */
+const view = $('view'), cvBox = $('cv');
+const renderer = new THREE.WebGLRenderer({antialias: true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+cvBox.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x1b1d27);
+const camera = new THREE.PerspectiveCamera(35, 1, 0.001, 1e5);
+const hemi = new THREE.HemisphereLight(0xffffff, 0x666677, 1.1); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(2, 4, 5); scene.add(sun);
+const orbit = new OrbitControls(camera, renderer.domElement); orbit.enableDamping = true;
+const arrow = new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), new THREE.Vector3(), 1, 0x66d6a3, 0.2, 0.1); arrow.visible = false; scene.add(arrow);
+function resize() { const w = cvBox.clientWidth, h = cvBox.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(cvBox); resize();
+(function loop() { requestAnimationFrame(loop); orbit.update(); renderer.render(scene, camera); window.sculptTick?.(); })();
+function setLight() { const f = $('cFlat').checked; hemi.intensity = f ? 2.6 : 1.1; sun.intensity = f ? 0 : 1.2; }
+$('cFlat').onchange = setLight; setLight();
+
+/* ---------------- Trạng thái ---------------- */
+const S = {root: null, items: [], face: null, tex: null, facing: '+z', box: new THREE.Box3(), center: new THREE.Vector3(), size: 1, imgName: '', modelName: '', base: null, recipe: null};
+
+/* ---------------- Nạp mô hình ---------------- */
+function disposeRoot() {
+  for (const it of S.items) restoreItem(it);
+  if (S.root) scene.remove(S.root);
+  S.root = null; S.items = [];
+}
+function worldData(mesh) {
+  const g = mesh.geometry, pa = g.attributes.position, n = pa.count, mw = mesh.matrixWorld, nm = new THREE.Matrix3().getNormalMatrix(mw);
+  let na = g.attributes.normal;
+  if (!na) { const t = g.clone(); t.computeVertexNormals(); na = t.attributes.normal; }
+  const pos = new Float32Array(n * 3), nrm = new Float32Array(n * 3), v = new THREE.Vector3();
+  for (let i = 0; i < n; i++) {
+    v.fromBufferAttribute(pa, i).applyMatrix4(mw); pos[3 * i] = v.x; pos[3 * i + 1] = v.y; pos[3 * i + 2] = v.z;
+    v.fromBufferAttribute(na, i).applyMatrix3(nm).normalize(); nrm[3 * i] = v.x; nrm[3 * i + 1] = v.y; nrm[3 * i + 2] = v.z;
+  }
+  return {pos, nrm};
+}
+function loadObject(obj, name) {
+  disposeRoot();
+  S.root = obj; S.modelName = name; scene.add(obj); obj.updateMatrixWorld(true);
+  const meshes = []; obj.traverse(o => { if (o.isMesh && o.geometry && o.geometry.attributes && o.geometry.attributes.position && !o.isPoints) meshes.push(o); });
+  if (!meshes.length) { say('stModel', 'File này không có mesh nào.', 'bad'); scene.remove(obj); S.root = null; return; }
+  const matName = o => [].concat(o.material).map(m => m && m.name || '').join(' ');
+  const isFace = o => FACE_RE.test(o.name || '') || FACE_RE.test(matName(o)), isHair = o => HAIR_RE.test(o.name || '') || HAIR_RE.test(matName(o));
+  let pick = meshes.filter(o => isFace(o) && !isHair(o));
+  if (!pick.length) pick = meshes.filter(o => !isHair(o));
+  if (!pick.length) pick = meshes;
+  const total = meshes.reduce((a, m) => a + m.geometry.attributes.position.count, 0), counts = meshes.map(m => m.geometry.attributes.position.count);
+  const indices = meshes.map(m => m.geometry.index ? m.geometry.index.array : null);
+  // tách đỉnh theo tam giác: mặt trước lấy ảnh, mặt sau lấy màu da mà ảnh không bị kéo vệt ở ranh giới
+  for (const m of meshes) if (m.geometry.index) { if (!m.geometry.attributes.normal) m.geometry.computeVertexNormals(); m.geometry = m.geometry.toNonIndexed(); }
+  S.items = meshes.map((mesh, i) => ({mesh, count: counts[i], index: indices[i], on: pick.includes(mesh), orig: mesh.geometry, origMat: mesh.material, geo: null, mats: null, ...worldData(mesh)}));
+  S.box.setFromObject(obj); S.box.getCenter(S.center); S.size = Math.max(S.box.getSize(new THREE.Vector3()).length(), 1e-6);
+  $('hint').classList.add('hide');
+  $('name').value = name || 'Đầu mới';
+  buildMeshList(); autoFacing(); frameCamera('front'); window.sculptLoad();
+  say('stModel', '✓ ' + name + ' — ' + meshes.length + ' mesh, ' + total.toLocaleString('vi') + ' đỉnh.', 'good');
+  recompute();
+}
+function buildMeshList() {
+  $('meshWrap').classList.toggle('hide', !S.items.length);
+  $('meshes').innerHTML = S.items.map((it, i) => '<label class="chk"><input type="checkbox" data-i="' + i + '"' + (it.on ? ' checked' : '') + '> ' + esc(it.mesh.name || 'mesh ' + (i + 1)) + ' <small>' + it.count.toLocaleString('vi') + ' đỉnh</small></label>').join('');
+  $('meshes').onchange = e => { const i = e.target.dataset.i; if (i == null) return; S.items[i].on = e.target.checked; recompute(); };
+}
+async function loadModelFile(file) {
+  say('stModel', 'Đang đọc ' + file.name + '…');
+  try {
+    const obj = await M.parseFile(file);
+    S.base = {ext: file.name.split('.').pop().toLowerCase(), bytes: new Uint8Array(await file.arrayBuffer())}; S.recipe = null;
+    loadObject(obj, M.stripExt(file.name));
+  }
+  catch (e) { say('stModel', '✗ ' + (e.message || e), 'bad'); }
+}
+function autoFacing() {
+  if (!S.items.length) return;
+  const feat = S.items.filter(i => FEAT_RE.test(i.mesh.name || '')), rest = S.items.filter(i => !FEAT_RE.test(i.mesh.name || '') && !HAIR_RE.test(i.mesh.name || ''));
+  const cen = list => { const c = [0, 0, 0]; let n = 0; for (const it of list) for (let i = 0; i < it.pos.length; i += 3) { c[0] += it.pos[i]; c[1] += it.pos[i + 1]; c[2] += it.pos[i + 2]; n++; } return n ? c.map(v => v / n) : null; };
+  const fc = feat.length ? cen(feat) : null, hc = cen(rest.length ? rest : S.items);
+  const f = fc ? HU.detectFacing(fc, hc) : '+z';
+  S.facing = f;
+}
+function frameCamera(kind) {
+  if (!S.root) return;
+  const f = new THREE.Vector3(...HU.FACINGS[S.facing]), r = new THREE.Vector3(...HU.frame(S.facing).r), d = S.size * 0.9;
+  const dir = kind === 'back' ? f.clone().negate() : kind === 'side' ? r : f;
+  camera.near = S.size / 1000; camera.far = S.size * 100; camera.updateProjectionMatrix();
+  camera.position.copy(S.center).addScaledVector(dir, d).add(new THREE.Vector3(0, S.size * 0.03, 0)); orbit.target.copy(S.center); orbit.update();
+}
+$('bFront').onclick = () => frameCamera('front'); $('bSide').onclick = () => frameCamera('side'); $('bBack').onclick = () => frameCamera('back');
+$('cWire').onchange = () => { for (const it of S.items) if (it.mats) for (const m of it.mats) m.wireframe = $('cWire').checked; };
+
+/* ---------------- Khuôn mặt (ảnh) — cách phủ của “Nặn mặt 3D” ---------------- */
+let fpos = -0.15, flast = 0;   // vị trí dọc của ảnh (đơn vị: nửa chiều cao đầu)
+async function loadImageFile(file) {
+  try { addFace(await createImageBitmap(file), file.name, file.name.replace(/\.[^.]+$/, '')); }
+  catch (e) { say('stImage', '✗ Không đọc được ảnh: ' + (e.message || e), 'bad'); }
+}
+function addFace(bmp, label, baseName, path) {
+  const k = Math.min(1, MAX_TEX / Math.max(bmp.width, bmp.height)), W = Math.max(1, Math.round(bmp.width * k)), H = Math.max(1, Math.round(bmp.height * k));
+  const raw = document.createElement('canvas'); raw.width = W; raw.height = H; raw.getContext('2d').drawImage(bmp, 0, 0, W, H);
+  const face = {canvas: HR.composeFace(raw), raw, path: path || null, ratio: H / W, label, name: baseName};
+  const b = document.createElement('button'), th = document.createElement('img');
+  const tc = document.createElement('canvas'); tc.width = 96; tc.height = Math.max(1, Math.round(96 * H / W)); tc.getContext('2d').drawImage(raw, 0, 0, tc.width, tc.height);
+  th.src = tc.toDataURL(); th.alt = label; b.title = label; b.append(th); face.btn = b; b.onclick = () => useFace(face); $('faces').append(b);
+  useFace(face);
+}
+// giãn khoảng mắt - miệng (spreadFace dùng chung với custom)
+const gapInfo = f => f?.gap ? {gap: f.gap, gapAt: f.gapAt, src: f.orig.path} : {};
+function applyGap() {
+  const f = S.face, g = +$('fgap').value; if (!f) return;
+  f.orig = f.orig || {raw: f.raw, path: f.path};
+  f.gapAt = f.gapAt || HR.findGapRow(f.orig.raw);
+  f.raw = HR.spreadFace(f.orig.raw, g, f.gapAt);
+  f.path = g ? null : f.orig.path;
+  f.gap = g; f.canvas = HR.composeFace(f.raw); f.ratio = f.raw.height / f.raw.width;
+  useFace(f);
+}
+function useFace(face) {
+  S.face = face; $('fgap').value = face?.gap || 0;
+  if (S.tex) S.tex.dispose();
+  S.tex = null;
+  if (face) {
+    S.tex = new THREE.CanvasTexture(face.canvas);
+    S.tex.flipY = false; S.tex.colorSpace = THREE.SRGBColorSpace; S.tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    S.imgName = face.name;
+    for (const it of S.items) if (it.mats) for (const m of it.mats) { m.map = S.tex; m.needsUpdate = true; }
+    if (!$('name').value || $('name').value === 'Đầu mới') $('name').value = S.modelName || S.imgName || 'Đầu mới';
+  }
+  for (const b of $('faces').children) b.setAttribute('aria-pressed', !!face && b === face.btn);
+  say('stImage', face ? '✓ ' + face.label + ' (' + face.canvas.width + '×' + face.canvas.height + ').' : 'Chưa có ảnh.', face ? 'good' : '');
+  recompute();
+}
+function restoreItem(it) {
+  if (it.geo) { it.mesh.geometry = it.orig; it.geo.dispose(); it.geo = null; }
+  if (it.mats) { it.mesh.material = it.origMat; for (const m of it.mats) m.dispose(); it.mats = null; }
+}
+function applyUV(it, uv) {
+  if (!it.geo) { it.geo = it.orig.clone(); it.mesh.geometry = it.geo; }
+  const old = it.geo.attributes.uv;
+  if (old && old.array instanceof Float32Array && old.array.length === uv.length && !old.isInterleavedBufferAttribute) { old.array.set(uv); old.needsUpdate = true; }
+  else it.geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  if (!it.mats) {
+    const made = [].concat(it.origMat).map(m => { const n = m.clone(); n.userData = m.userData; if ('map' in n) { n.color && n.color.set(0xffffff); n.vertexColors = false; } return n; });
+    it.mats = made; it.mesh.material = Array.isArray(it.origMat) ? made : made[0];
+    for (const m of made) { m.map = S.tex; m.wireframe = $('cWire').checked; m.needsUpdate = true; }
+  }
+}
+let queued = false;
+function recompute() { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; doRecompute(); }); }
+function doRecompute() {
+  if (!S.root) return;
+  const sel = S.items.filter(i => i.on), r = window.faceRest?.();
+  for (const it of S.items) if (!it.on || !S.face) restoreItem(it);
+  if (sel.length && S.face && r) {
+    const w = 1.9 * r.width / r.h.y * +$('fsize').value, ht = w * S.face.ratio;
+    for (const it of sel) applyUV(it, HR.faceUV(r.world.get(it), r.c, r.h, w, ht, fpos));
+  }
+  if (sel.length) {
+    const b = new THREE.Box3(), v = new THREE.Vector3();
+    for (const it of sel) for (let i = 0; i < it.pos.length; i += 3) b.expandByPoint(v.set(it.pos[i], it.pos[i + 1], it.pos[i + 2]));
+    const c = b.getCenter(new THREE.Vector3()), f = new THREE.Vector3(...HU.FACINGS[S.facing]), len = Math.max(b.getSize(new THREE.Vector3()).length() * 0.45, 1e-6);
+    arrow.position.copy(c); arrow.setDirection(f); arrow.setLength(len, len * 0.22, len * 0.12);
+  }
+  arrow.visible = $('cArrow').checked && sel.length > 0;
+}
+$('cArrow').onchange = () => { arrow.visible = $('cArrow').checked && S.items.some(i => i.on); };
+$('noface').onclick = () => useFace(null);
+$('fsize').oninput = recompute;
+$('fgap').onchange = applyGap;
+// thanh lên / xuống kiểu tương đối: cộng dồn vị trí, thả tay thì nút về giữa
+$('fy').oninput = () => { const v = +$('fy').value; fpos += v - flast; flast = v; recompute(); };
+$('fy').onchange = $('fy').onpointerup = $('fy').onpointercancel = () => { $('fy').value = 0; flast = 0; };
+$('turn').onclick = () => { const a = ['+z', '+x', '-z', '-x']; S.facing = a[(a.indexOf(S.facing) + 1) % 4]; frameCamera('front'); window.sculptLoad?.(); recompute(); };
+
+/* ---------------- Nặn mặt ---------------- */
+(()=>{
+const V=THREE.Vector3;let meshes=[],box,head,undo=[],dots=[],grab=null,marking=false,R=new V(1,0,0),F=new V(0,0,1);
+const keys={jaw:'Xương hàm',cheek:'Gò má',fore:'Trán',sharp:'Cằm tròn ↔ nhọn',chin:'Độ dài cằm',face:'Độ dài mặt',high:'Trán thấp ↔ cao',top:'Đỉnh đầu (kéo phải = nhỏ lại)'},P={};
+for(const k in keys){P[k]=0;const l=document.createElement('label');l.className='s';l.textContent=keys[k];const i=document.createElement('input');Object.assign(i,{type:'range',min:-1,max:k==='top'?1.5:1,step:.02,value:0,id:'p_'+k});i.onpointerdown=i.onkeydown=push;i.oninput=()=>{P[k]=+i.value;later()};l.append(i);$('msliders').append(l)}
+const presets={'Gốc':{},'Vuông':{chin:-.2},'Tròn':{chin:-.4,face:-.3},'Thon V-line':{chin:.15},'Dài':{face:.6},'Trái tim':{fore:.5},'Kim cương':{fore:-.4}};
+function btn(id,n,fn){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{push();fn();mark();apply()};$(id).append(b)}
+for(const n in presets)btn('presets',n,()=>{style.shape=n;setP(presets[n])});
+for(const n of['Gốc','Nam','Nữ'])btn('sex',n,()=>style.sex=n);
+$('amt').oninput=$('ncut').oninput=$('nr').oninput=$('next').oninput=()=>later();
+function setP(o){for(const k in P){P[k]=o[k]||0;$('p_'+k).value=P[k]}}
+let style={shape:'Gốc',sex:'Gốc'},W=[];
+function mark(){for(const[id,k]of[['presets','shape'],['sex','sex']])for(const b of $(id).children)b.setAttribute('aria-pressed',b.textContent===style[k])}
+function setStyle(s){style={shape:'Gốc',sex:'Gốc',...s};mark()}
+// bề rộng viền mặt tương ứng các mức cao LV (từ thái dương xuống cằm)
+const LV=[.15,-.1,-.35,-.6,-.8,-.93,-1],SHAPE={'Vuông':[1,.99,.96,.91,.82,.64,.3],'Tròn':[1,1.01,.99,.9,.73,.5,.24],'Thon V-line':[1,.95,.85,.7,.5,.3,.13],'Dài':[1,.95,.89,.78,.6,.39,.17],'Trái tim':[1,.97,.87,.67,.45,.25,.1],'Kim cương':[.95,1.01,.94,.74,.5,.3,.13]},SEX={'Nam':[1,1,1.02,1.08,1.14,1.18,1.18],'Nữ':[1,.99,.97,.94,.91,.9,.9]};
+function at(a,v){if(v>=LV[0])return a[0];for(let i=1;i<LV.length;i++)if(v>=LV[i])return a[i]+(a[i-1]-a[i])*(v-LV[i])/(LV[i-1]-LV[i]);return a[6]}
+function widthAt(v){const t=Math.min(39,Math.max(0,(v+1)*20-.5)),i=Math.floor(t),j=Math.min(39,i+1);return W[i]+(W[j]-W[i])*(t-i)}
+function scaleAt(v){const w=widthAt(v);let s=1;if(SHAPE[style.shape]&&w>0){const t=widthAt(LV[0])*at(SHAPE[style.shape],v);s=1+(Math.min(1.8,Math.max(.55,t/w))-1)*$('amt').value}
+ if(SEX[style.sex])s*=at(SEX[style.sex],v);return 1+(s-1)*(1-sm(-.1,.45,v))}
+function push(){undo.push({s:{...style},p:{...P},d:meshes.map(m=>m.drag.slice())});if(undo.length>30)undo.shift()}
+const g=(v,c,s)=>Math.exp(-(((v-c)/s)**2)),sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+function apply(){
+ const c=head.getCenter(new V()),h=head.getSize(new V()).multiplyScalar(.5);
+ const nk=HR.neckInfo(meshes,box,c,h,+$('ncut').value,+$('nr').value,+$('next').value);
+ for(const m of meshes){const p=m.it.orig.attributes.position,d=new V();
+  for(let i=0;i<p.count;i++){const j=i*3,x=m.world[j]-c.x,v=(m.world[j+1]-c.y)/h.y,z=(m.world[j+2]-c.z)/h.z;
+   const f=(.4+.6*sm(-.4,.5,z))*sm(-1.25,-1,v)*(neckZ===null?1:1-(1-sm(-.05,.3,(m.world[j+2]-neckZ)/h.z))*sm(-.35,-.7,v));
+   const core=Math.sign(x)*Math.min(Math.abs(x),widthAt(v)||Math.abs(x)); // tai chỉ dịch, không bị kéo giãn
+   const dx=f*core*(scaleAt(v)-1+P.jaw*.15*g(v,-.62,.26)+P.cheek*.13*g(v,-.3,.28)+P.fore*.15*g(v,.5,.35)-P.sharp*(P.sharp<0?.38:.22)*g(v,-.87,.25));
+   const dy=f*h.y*(P.face*.14*v-P.chin*.18*sm(-.4,-.9,v)+Math.max(0,-P.sharp)*.06*g(v,-1,.14)*g(x/h.y,0,.22));
+   const u=Math.max(0,v-.15),lift=(P.high||0)*.3*h.y*u*u/(u+.2); // trán cao / thấp
+   const t=Math.max(0,v-.1),tt=(P.top||0)*sm(0,.6,t);
+   d.set(dx-tt*.18*x+m.drag[j],dy+lift-(P.top||0)*.4*h.y*t*t/(t+.2)+m.drag[j+1],m.drag[j+2]-tt*.18*z*h.z).applyMatrix3(m.inv);
+   p.setXYZ(i,m.orig[j]+d.x,m.orig[j+1]+d.y,m.orig[j+2]+d.z)}
+  const pre=neckZ===null?null:Array.from({length:p.count},(_,i)=>[p.getX(i),p.getY(i),p.getZ(i)]);HR.cutNeck(p,m,nk);if(pre)keepChin(p,pre,m,c,h);p.needsUpdate=true;m.it.orig.computeBoundingSphere();if(m.it.geo){m.it.geo.attributes.position.array.set(p.array);m.it.geo.attributes.position.needsUpdate=true;m.it.geo.computeBoundingSphere()}}
+}
+// giữ cằm: đỉnh nằm trước mặt cổ thì trả về vị trí trước khi kéo dài cổ
+function keepChin(p,pre,m,c,h){for(let i=0;i<p.count;i++){const j=i*3,v=(m.world[j+1]-c.y)/h.y;
+ const k=sm(-.05,.2,(m.world[j+2]-neckZ)/h.z)*sm(-1.35,-1.15,v)*(1-sm(-.5,-.3,v));if(!k)continue;const o=pre[i];
+ p.setXYZ(i,p.getX(i)+(o[0]-p.getX(i))*k,p.getY(i)+(o[1]-p.getY(i))*k,p.getZ(i)+(o[2]-p.getZ(i))*k)}}
+let pending=false;
+function later(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;apply()})}
+// tìm cằm: nơi mặt trước ở giữa tụt sâu về sau (xuống cổ)
+let neckZ=null;
+function findChin(){const s=box.getSize(new V()),cx=(box.min.x+box.max.x)/2,Z=Array(100).fill(null);
+ for(const m of meshes)for(let j=0;j<m.world.length;j+=3)if(Math.abs(m.world[j]-cx)<s.x*.04){const b=Math.min(99,Math.floor((m.world[j+1]-box.min.y)/s.y*100));Z[b]=Z[b]===null?m.world[j+2]:Math.max(Z[b],m.world[j+2])}
+ const L=Z.map((z,i)=>[i,z]).filter(a=>a[1]!==null);let best=null,drop=s.z*.07;
+ for(let k=2;k<L.length;k++){const[i,z]=L[k],d=z-L[k-2][1];if(i>=8&&i<=60&&d>drop){drop=d;best={y:box.min.y+s.y*L[k-1][0]/100,z:L[k-2][1]}}}
+ return best}
+function findHead(){const cut=box.max.y-(box.max.y-box.min.y)*$('head').value/100;head=new THREE.Box3();const v=new V();
+ for(const m of meshes)for(let j=0;j<m.world.length;j+=3)if(m.world[j+1]>=cut)head.expandByPoint(v.fromArray(m.world,j))
+ const c=head.getCenter(new V()),h=head.getSize(new V()).multiplyScalar(.5);W=Array(40).fill(0);const s0=h.z*.08;
+ for(const m of meshes)for(let j=0;j<m.world.length;j+=3){const b=Math.floor(((m.world[j+1]-c.y)/h.y+1)*20);if(b>=0&&b<=40&&(m.world[j+2]-c.z)/h.z>.2&&(neckZ===null||b>9||m.world[j+2]>neckZ+s0)){const k=Math.min(39,b);W[k]=Math.max(W[k],Math.abs(m.world[j]-c.x))}}
+ // lấy bao lồi của viền để đường bề rộng luôn mượt, không bị hụt ở vùng thưa đỉnh
+ const H=[];for(let i=0;i<40;i++){if(!W[i])continue;while(H.length>1){const a=H[H.length-2],b=H[H.length-1];if((b-a)*(W[i]-W[a])-(W[b]-W[a])*(i-a)>=0)H.pop();else break}H.push(i)}
+ for(let i=0,k=0;i<40&&H.length;i++){while(k<H.length-2&&i>H[k+1])k++;const a=H[k],b=H[Math.min(k+1,H.length-1)],t=b>a?Math.min(1,Math.max(0,(i-a)/(b-a))):0;W[i]=W[a]+(W[b]-W[a])*t}
+ setDots(h)}
+
+function setDots(h){dots.forEach(d=>d.el.remove());dots=[];
+ for(const[k,v]of[[0,.93],[0,-.94],[-1,.2],[1,.2],[-1,-.3],[1,-.3],[-1,-.65],[1,-.65]]){const c=head.getCenter(new V()),tx=c.x+k*widthAt(v)*.95,ty=c.y+v*h.y;let best=1e18,m,i;
+  for(const o of meshes)for(let j=0;j<o.world.length;j+=3){const s=(o.world[j]-tx)**2+(o.world[j+1]-ty)**2-.02*h.y*(o.world[j+2]-c.z);if(s<best){best=s;m=o;i=j/3}}
+  const el=document.createElement('i');el.className='dot';view.append(el);const d={m,i,el,chin:v<-.9,pos:new V()};dots.push(d);
+  el.onpointerdown=e=>down(e,d);el.onpointermove=move;el.onpointerup=el.onpointercancel=()=>grab=null}}
+const canon=p=>new V(p.dot(R),p.y,p.dot(F));
+function down(e,d){e.preventDefault();e.stopPropagation();d.el.setPointerCapture(e.pointerId);push();
+ const h=head.getSize(new V()),q=canon(d.pos),c=head.getCenter(new V()),mir=new V(2*c.x-q.x,q.y,q.z),rad=$('size').value*h.y,v=new V();
+ grab={x:e.clientX,y:e.clientY,chin:d.chin,c0:P.chin,s0:P.sharp,wpp:2*camera.position.distanceTo(d.pos)*Math.tan(camera.fov*Math.PI/360)/view.clientHeight,hy:h.y/2,
+  list:d.chin?[]:meshes.map(m=>{const a=[];for(let j=0;j<m.world.length;j+=3){v.fromArray(m.world,j);const w=1-sm(0,rad,v.distanceTo(q)),w2=$('sym').checked?1-sm(0,rad,v.distanceTo(mir)):0;if(w||w2)a.push([j,w,w2])}return{m,a,base:m.drag.slice()}})}}
+function move(e){if(!grab)return;const dx=(e.clientX-grab.x)*grab.wpp,dy=(e.clientY-grab.y)*grab.wpp;
+ if(grab.chin){const t=dy/(.18*grab.hy),lim=x=>Math.max(-1,Math.min(1,x));P.chin=lim(grab.c0+t*.6);P.sharp=lim(grab.s0+t*1.5);$('p_chin').value=P.chin;$('p_sharp').value=P.sharp;later();return}
+ const d=canon(new V().setFromMatrixColumn(camera.matrixWorld,0).multiplyScalar(dx).addScaledVector(new V().setFromMatrixColumn(camera.matrixWorld,1),-dy));
+ for(const{m,a,base}of grab.list)for(const[j,w,w2]of a){const n=Math.max(1,w+w2);m.drag[j]=base[j]+d.x*(w-w2)/n;m.drag[j+1]=base[j+1]+d.y*(w+w2)/n;m.drag[j+2]=base[j+2]+d.z*(w+w2)/n}
+ later()}
+window.sculptTick=()=>{const p=new V(),front=camera.position.clone().sub(orbit.target).normalize().dot(F)>.2;for(const d of dots){const it=d.m.it;d.pos.fromBufferAttribute(it.mesh.geometry.attributes.position,d.i).applyMatrix4(it.mesh.matrixWorld);p.copy(d.pos).project(camera);d.el.style.display=front&&$('cDots').checked?'block':'none';d.el.style.left=(p.x+1)/2*view.clientWidth+'px';d.el.style.top=(1-p.y)/2*view.clientHeight+'px'}};
+const pct=y=>Math.round((box.max.y-y)/(box.max.y-box.min.y)*100);
+function region(v){$('head').value=v;findHead();apply();recompute()}
+window.sculptState=()=>({p:{...P},style:{...style},amt:+$('amt').value,neckCut:+$('ncut').value,neckR:+$('nr').value,neckExt:+$('next').value,headPct:+$('head').value,neckZ,drag:meshes.map(m=>{const out=[],seen=new Set();for(let i=0;i<m.drag.length/3;i++){const k=m.it.index?m.it.index[i]:i,d=m.drag.subarray(3*i,3*i+3);if(seen.has(k)||!(d[0]||d[1]||d[2]))continue;seen.add(k);out.push(k,+d[0].toPrecision(6),+d[1].toPrecision(6),+d[2].toPrecision(6))}return out})});
+window.sculptRestore=rc=>{setP(rc.p||{});setStyle(rc.style);$('amt').value=rc.amt??.8;$('ncut').value=rc.neckCut||0;$('nr').value=rc.neckR??.55;$('next').value=rc.neckExt||0;$('head').value=rc.headPct??100;neckZ=rc.neckZ??null;$('neck').checked=neckZ!==null;
+ meshes.forEach((m,n)=>{const d=(rc.drag&&rc.drag[n])||[],map=new Map();for(let i=0;i<d.length;i+=4)map.set(d[i],[d[i+1],d[i+2],d[i+3]]);m.drag.fill(0);for(let i=0;i<m.drag.length/3;i++){const s=map.get(m.it.index?m.it.index[i]:i);if(s)m.drag.set(s,3*i)}});
+ findHead();apply();recompute()};
+window.faceRest=()=>meshes.length&&head?{c:head.getCenter(new V()),h:head.getSize(new V()).multiplyScalar(.5),width:widthAt(-.2),world:new Map(meshes.map(m=>[m.it,m.world]))}:null;
+window.sculptLoad=()=>{F=new V(...HU.FACINGS[S.facing]);R=new V(0,1,0).cross(F);const basis=new THREE.Matrix3().set(R.x,R.y,R.z,0,1,0,F.x,F.y,F.z);
+ box=new THREE.Box3();undo=[];setP({});setStyle();marking=false;$('ncut').value=0;$('nr').value=.55;$('next').value=0;
+ meshes=S.items.map(it=>{const p=it.orig.attributes.position;
+  if(!it.base){it.orig=it.orig.clone();it.base=new Float32Array(p.count*3);for(let i=0;i<p.count;i++)it.base.set([p.getX(i),p.getY(i),p.getZ(i)],i*3);restoreItem(it);it.orig.setAttribute('position',new THREE.BufferAttribute(it.base.slice(),3));it.mesh.geometry=it.orig}
+  const world=new Float32Array(it.pos.length),v=new V();for(let j=0;j<world.length;j+=3){v.fromArray(it.pos,j).applyMatrix3(basis).toArray(world,j);box.expandByPoint(v)}
+  const inv=new THREE.Matrix3().setFromMatrix4(it.mesh.matrixWorld).invert().multiply(basis.clone().transpose());
+  return{it,orig:it.base,world,drag:new Float32Array(world.length),inv}});
+ const s=box.getSize(new V()),chin=findChin();neckZ=chin?chin.z:null;$('neck').checked=!!chin;region(chin?pct(chin.y):s.y>2*Math.max(s.z,s.x*.6)?16:100)};
+let headPending=false;
+$('head').oninput=()=>{if(headPending)return;headPending=true;requestAnimationFrame(()=>{headPending=false;findHead();apply();recompute()})};
+$('neck').onchange=()=>{const on=$('neck').checked,c=on&&findChin();neckZ=c?c.z:null;region(c?pct(c.y):on?80:100)};
+$('mark').onclick=()=>{marking=true;say('msg','Chạm vào đầu cằm trên mô hình.')};
+renderer.domElement.addEventListener('pointerdown',e=>{if(!marking||!S.root)return;const r=renderer.domElement.getBoundingClientRect(),ray=new THREE.Raycaster();
+ ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),camera);const h=ray.intersectObject(S.root,true)[0];if(!h)return;
+ const q=canon(h.point);marking=false;$('neck').checked=true;neckZ=q.z-(box.max.z-box.min.z)*.15;region(pct(q.y));say('msg','✓ Đã đặt vị trí cằm.','good')});
+$('undo').onclick=()=>{const s=undo.pop();if(!s)return;setStyle(s.s);setP(s.p);s.d.forEach((d,i)=>meshes[i].drag.set(d));apply()};
+$('reset').onclick=()=>{if(!meshes.length)return;push();setStyle();setP({});meshes.forEach(m=>m.drag.fill(0));apply()};
+})();
+
+/* ---------------- Mở file ---------------- */
+$('bModel').onclick = () => { $('fModel').value = ''; $('fModel').click(); }; $('fModel').onchange = e => e.target.files[0] && loadModelFile(e.target.files[0]);
+$('bImage').onclick = () => { $('fImage').value = ''; $('fImage').click(); }; $('fImage').onchange = async e => { for (const f of [...e.target.files]) await loadImageFile(f); };
+for (const ev of ['dragenter', 'dragover']) view.addEventListener(ev, e => { e.preventDefault(); view.classList.add('drag'); });
+for (const ev of ['dragleave', 'drop']) view.addEventListener(ev, e => { e.preventDefault(); view.classList.remove('drag'); });
+view.addEventListener('drop', async e => {
+  for (const f of [...e.dataTransfer.files]) { if (/^image\//.test(f.type) || /\.(png|jpe?g|webp|gif|bmp)$/i.test(f.name)) await loadImageFile(f); else if (M.isItemFile(f.name)) await loadModelFile(f); }
+});
+let libSkins = [];
+(async () => {   // skin có sẵn: chọn skin nền, rồi chọn biểu cảm của skin đó
+  const sel = $('libSkin');
+  try {
+    libSkins = await SK.loadSkins();
+    const opts = libSkins.map((sk, i) => sk.base || (sk.expressions || []).some(x => x.file) ? '<option value="' + i + '">' + esc(sk.name) + '</option>' : '').join('');
+    sel.innerHTML = '<option value="">' + (opts ? '— chọn skin —' : '— chưa có skin nào —') + '</option>' + opts;
+  } catch (e) { sel.innerHTML = '<option value="">— không đọc được skin —</option>'; }
+})();
+async function useSkinImage(path, label, name) {
+  say('stImage', 'Đang tải ' + label + '…');
+  try { addFace(await SK.loadImage(path), label, name, path); }
+  catch (er) { say('stImage', '✗ ' + (er.message || er), 'bad'); }
+}
+$('libSkin').onchange = async e => {
+  const sk = e.target.value === '' ? null : libSkins[+e.target.value], ex = $('libExpr');
+  const list = (sk?.expressions || []).filter(x => x.file);
+  ex.disabled = !list.length;
+  ex.innerHTML = '<option value="">' + (!sk ? '— chọn skin trước —' : !list.length ? '— skin này chưa có biểu cảm —' : sk.base ? '— ảnh nền —' : '— chọn biểu cảm —') + '</option>' +
+    list.map(x => '<option value="' + esc(x.file) + '" data-n="' + esc(x.name) + '">' + esc(x.name) + '</option>').join('');
+  if (sk?.base) await useSkinImage(sk.base, sk.name + ' — nền', sk.name);
+};
+$('libExpr').onchange = async e => {
+  const sk = libSkins[+$('libSkin').value], o = e.target.selectedOptions[0]; if (!sk || !o) return;
+  if (o.value) await useSkinImage(o.value, sk.name + ' › ' + o.dataset.n, sk.name);
+  else if (sk.base) await useSkinImage(sk.base, sk.name + ' — nền', sk.name);
+};
+async function listHeads() {
+  const sel = $('libHead');
+  try {
+    const d = await K.readJSON(INDEX, {items: []}), all = ((d && d.items) || []).filter(x => x.category === 'head' && x.kind === 'model');
+    const opt = x => '<option value="' + esc(x.path) + '" data-id="' + esc(x.id) + '" data-ext="' + esc(x.ext) + '" data-name="' + esc(x.name) + '">' + esc(x.name) + '</option>';
+    const base = all.filter(x => x.ext !== HR.RECIPE_EXT && x.source !== 'texture-dau'), saved = all.filter(x => x.ext === HR.RECIPE_EXT);
+    sel.innerHTML = '<option value="">' + (base.length + saved.length ? '— chọn một mô hình đầu —' : '— Kho chưa có item “Đầu” —') + '</option>' + base.map(opt).join('') +
+      (saved.length ? '<optgroup label="Đã lưu (chỉnh tiếp)">' + saved.map(opt).join('') + '</optgroup>' : '');
+  } catch (e) { sel.innerHTML = '<option value="">— không đọc được Kho —</option>'; }
+}
+K.auth().token && ($('gitState').className = 'pill', $('gitState').textContent = 'GitHub đã kết nối');
+listHeads();
+async function openRecipe(o) {
+  await openData(HR.decodeRecipe(await K.fetchRepoBytes(o.value)), o.dataset.name);
+  S.recipe = {id: o.dataset.id, name: o.dataset.name};
+}
+async function openData(rc, name) {
+  const obj = await M.parseModel(rc.base.ext, await K.fetchRepoBytes(rc.base.path));
+  const bmp = await createImageBitmap(new Blob([await K.fetchRepoBytes(rc.image)]));
+  S.base = {...rc.base}; useFace(null); S.facing = rc.facing; fpos = rc.fpos; $('fsize').value = rc.fsize;
+  loadObject(obj, name);
+  S.facing = rc.facing; S.items.forEach((it, i) => it.on = rc.on.includes(i)); buildMeshList(); frameCamera('front'); window.sculptLoad(); window.sculptRestore(rc);
+  addFace(bmp, name, name, rc.image);
+  if (rc.gap && rc.src) {   // mở lại: lấy ảnh gốc rồi giãn đúng mức cũ, không giãn chồng
+    addFace(await SK.loadImage(rc.src), name, name, rc.src);
+    S.face.gapAt = rc.gapAt; $('fgap').value = rc.gap; applyGap();
+  }
+  S.recipe = null; $('name').value = name;
+}
+$('libHead').onchange = async e => {
+  const o = e.target.selectedOptions[0]; if (!o || !o.value) return;
+  say('stModel', 'Đang tải ' + o.dataset.name + '…');
+  try {
+    if (o.dataset.ext === HR.RECIPE_EXT) return await openRecipe(o);
+    const obj = await M.parseModel(o.dataset.ext, await K.fetchRepoBytes(o.value));
+    S.base = {ext: o.dataset.ext, path: o.value}; S.recipe = null;
+    loadObject(obj, o.dataset.name);
+  }
+  catch (er) { say('stModel', '✗ ' + (er.message || er), 'bad'); }
+};
+
+/* ---------------- Xuất / lưu ---------------- */
+const needReady = () => { if (!S.root || !S.items.some(i => i.on && i.geo)) throw Error('Chưa có mô hình đã trải UV.'); if (!S.face) throw Error('Chưa chọn ảnh khuôn mặt.'); };
+async function buildGLB() {
+  needReady(); S.root.updateMatrixWorld(true);
+  const buf = await new GLTFExporter().parseAsync(S.root, {binary: true, animations: S.root.animations || [], maxTextureSize: MAX_TEX});
+  return new Blob([buf], {type: 'model/gltf-binary'});
+}
+const fname = () => K.slug($('name').value || 'dau');
+const lockBtns = (on) => ['bApply', 'bGlb', 'bLib', 'bSkin'].forEach(id => $(id).disabled = on);
+$('bGlb').onclick = async () => {
+  lockBtns(true);
+  try {
+    say('stOut', 'Đang xuất GLB…'); const blob = await buildGLB(), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = fname() + '.glb'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    say('stOut', '✓ Đã tải ' + fname() + '.glb (' + (blob.size / 1048576).toFixed(2) + ' MB).', 'good');
+  } catch (e) { say('stOut', '✗ ' + (e.message || e), 'bad'); }
+  lockBtns(false);
+};
+function thumb() {
+  frameCamera('front'); orbit.update(); renderer.render(scene, camera);
+  const src = renderer.domElement, c = document.createElement('canvas'); c.width = 320; c.height = 240;
+  const g = c.getContext('2d'), k = Math.max(320 / src.width, 240 / src.height);
+  g.fillStyle = '#222531'; g.fillRect(0, 0, 320, 240); g.drawImage(src, (320 - src.width * k) / 2, (240 - src.height * k) / 2, src.width * k, src.height * k);
+  return c.toDataURL('image/jpeg', 0.82);
+}
+const needToken = () => { if (!K.auth().token) throw Error('Chưa có GitHub token — nhập ở Thư viện → ⚙ Cài đặt (index.html) trước.'); };
+const pngBytes = canvas => new Promise((res, rej) => canvas.toBlob(async b => b ? res(new Uint8Array(await b.arrayBuffer())) : rej(Error('Không mã hóa được ảnh')), 'image/png'));
+/* ---------------- Chế độ nhúng trong Custom ---------------- */
+const EMBED = new URLSearchParams(location.search).has('embed') && parent !== window;
+if (EMBED) {
+  document.querySelector('header').classList.add('hide');
+  const b = document.createElement('button'); b.id = 'bApply'; b.className = 'primary'; b.textContent = 'Áp vào nhân vật'; b.style.width = '100%';
+  $('bLib').before(b); for (const id of ['bLib', 'bGlb', 'bSkin']) $(id).classList.add('hide');
+  b.onclick = async () => {
+    lockBtns(true);
+    try {
+      needReady();
+      const name = ($('name').value.trim() || 'Đầu mới').slice(0, 80), stamp = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      const face = S.face, base = S.base;
+      const head = {...gapInfo(face), facing: S.facing, fsize: +$('fsize').value, fpos, on: S.items.map((it, i) => it.on ? i : -1).filter(i => i >= 0), ...window.sculptState()};
+      if (!base.path || !face.path) needToken();
+      say('stOut', 'Đang áp dụng…');
+      if (!base.path) { const p = 'library/heads/base-' + stamp + '.' + base.ext; await K.ghPutBytes(p, base.bytes, 'Add head base ' + name); base.path = p; }
+      if (!face.path) { const p = 'library/heads/face-' + stamp + '.png'; await K.ghPutBytes(p, await pngBytes(face.raw), 'Add head face ' + name); face.path = p; }
+      parent.postMessage({type: 'head-apply', name, base: {path: base.path, ext: base.ext}, head: {...head, image: face.path}}, location.origin);
+    } catch (e) { say('stOut', '✗ ' + (e.message || e), 'bad'); }
+    lockBtns(false);
+  };
+  addEventListener('message', async e => {
+    const d = e.data;
+    if (e.source !== parent || e.origin !== location.origin || d?.type !== 'head-open') return;
+    try {
+      say('stModel', 'Đang tải ' + d.name + '…');
+      if (d.ext === HR.RECIPE_EXT || d.head) {
+        const rc = d.head ? {...d.head, base: {path: d.path, ext: d.ext}} : HR.decodeRecipe(await K.fetchRepoBytes(d.path));
+        await openData(rc, d.name);
+      } else {
+        const obj = await M.parseModel(d.ext, await K.fetchRepoBytes(d.path));
+        S.base = {ext: d.ext, path: d.path}; loadObject(obj, d.name);
+      }
+    } catch (er) { say('stModel', '✗ ' + (er.message || er), 'bad'); }
+  });
+  parent.postMessage({type: 'head-ready'}, location.origin);
+}
+$('bLib').onclick = async () => {
+  lockBtns(true);
+  try {
+    needReady(); needToken();
+    const name = ($('name').value.trim() || 'Đầu mới').slice(0, 80);
+    // mở đầu đã lưu và giữ nguyên tên → ghi đè; đổi tên → tạo món mới
+    const same = S.recipe && S.recipe.name === name;
+    const stamp = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    const id = same ? S.recipe.id : K.slug(name) + '-' + stamp;
+    const state = window.sculptState(), facing = S.facing, fsize = +$('fsize').value, pos = fpos;
+    const on = S.items.map((it, i) => it.on ? i : -1).filter(i => i >= 0), face = S.face, base = S.base, th = thumb();
+    say('stOut', 'Đang tải lên GitHub…');
+    if (!base.path) { const p = 'library/heads/base-' + stamp + '.' + base.ext; await K.ghPutBytes(p, base.bytes, 'Add head base ' + name); base.path = p; }
+    if (!face.path) { const p = 'library/heads/face-' + stamp + '.png'; await K.ghPutBytes(p, await pngBytes(face.raw), 'Add head face ' + name); face.path = p; }
+    const json = JSON.stringify({format: '3DiS-Head-1', base: {path: base.path, ext: base.ext}, image: face.path, ...gapInfo(face), facing, fsize, fpos: pos, on, ...state});
+    const path = 'library/heads/' + id + '.json', tp = 'library/thumbnails/assets/' + id + '.jpg';
+    await K.ghPutText(path, json, 'Save head ' + name);
+    await K.ghPutDataUrl(tp, th, 'Add library thumbnail ' + name);
+    const latest = (await K.readJSON(INDEX, {version: 1, items: []})) || {};
+    const item = {id, name, category: 'head', kind: 'model', source: 'texture-dau', ext: HR.RECIPE_EXT, size: new TextEncoder().encode(json).length, path, thumbPath: tp, thumbnail: './' + tp, createdAt: new Date().toISOString()};
+    await K.ghPutText(INDEX, JSON.stringify({version: 1, items: [item, ...(latest.items || []).filter(x => x.id !== id)]}, null, 2), 'Update library index (1 item)');
+    S.recipe = {id, name}; await listHeads();
+    say('stOut', '✓ Đã ' + (same ? 'cập nhật' : 'lưu') + ' “' + name + '” (' + Math.max(1, Math.round(item.size / 1024)) + ' KB thông số).', 'good');
+  } catch (e) { say('stOut', '✗ ' + (e.message || e), 'bad'); }
+  lockBtns(false);
+};
+$('bSkin').onclick = async () => {
+  lockBtns(true);
+  try {
+    if (!S.face) throw Error('Chưa chọn ảnh khuôn mặt.'); needToken();
+    const name = ($('name').value.trim() || 'Skin mới').slice(0, 80), sid = SK.newId('skin');
+    const blob = await new Promise((res, rej) => S.face.canvas.toBlob(b => b ? res(b) : rej(Error('Không mã hóa được ảnh')), 'image/png'));
+    const path = 'library/skins/' + sid + '/base-' + Date.now().toString(36) + '.png';
+    say('stOut', 'Đang tải ảnh lên GitHub…');
+    await K.ghPutBytes(path, new Uint8Array(await blob.arrayBuffer()), 'Add skin base ' + name);
+    const list = await SK.loadSkins(); list.push({id: sid, name, base: path, expressions: [], updatedAt: new Date().toISOString()});
+    await SK.saveSkins(list, 'Add skin ' + name);
+    say('stOut', '✓ Đã tạo skin “' + name + '” — mở Skin & biểu cảm để thêm biểu cảm.', 'good');
+  } catch (e) { say('stOut', '✗ ' + (e.message || e), 'bad'); }
+  lockBtns(false);
+};
+</script>
+</body></html>

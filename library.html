@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3DiS — Kho tài nguyên</title>
+<style>
+:root{color-scheme:dark;--bg:#101116;--panel:#191b24;--panel2:#222531;--line:#303442;--text:#f4f5f8;--muted:#9da3b4;--accent:#9a83ff;--green:#66d6a3;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,system-ui,Segoe UI,sans-serif}
+button,input,select{font:inherit}button{border:1px solid var(--line);border-radius:10px;padding:9px 13px;background:var(--panel2);color:var(--text);cursor:pointer;font-weight:650}button:hover{border-color:var(--accent)}button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:var(--accent);border-color:var(--accent);color:#171322}.danger{color:var(--red)}.quiet{background:transparent}
+input,select{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px;outline:none}input:focus,select:focus{border-color:var(--accent)}
+label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}a{color:#c2b5ff;text-decoration:none}.muted{color:var(--muted)}
+header{height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid var(--line);background:#14151c;position:sticky;top:0;z-index:5}
+.brand{font-weight:850;font-size:18px}.brand span{color:var(--accent)}.hact{display:flex;gap:14px;align-items:center}
+.pill{display:inline-flex;padding:4px 8px;border:1px solid #3b6b59;border-radius:20px;color:var(--green);font-size:10px}.pill.off{border-color:#6b3b3b;color:var(--red)}
+main{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:calc(100vh - 62px)}
+#cats{border-right:1px solid var(--line);background:var(--panel);padding:14px;position:sticky;top:62px;height:calc(100vh - 62px);overflow:auto}
+.cg{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin:14px 6px 6px}
+.cat{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;text-align:left;border:0;background:transparent;padding:9px 10px;border-radius:9px;font-weight:600}
+.cat.active{background:#2a2740}.cat b{font-size:11px;color:var(--muted);font-weight:600}
+section{padding:22px;min-width:0}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.top h1{font-size:22px;margin:0 auto 0 0}.top input{max-width:280px}.top select{max-width:150px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;min-width:0}.card:hover{border-color:var(--accent)}
+.thumb{aspect-ratio:4/3;position:relative;background:linear-gradient(135deg,#34364a,#222431);overflow:hidden}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ph{position:absolute;inset:0;display:grid;place-items:center;font-size:40px;opacity:.7}
+.badge{position:absolute;right:8px;top:8px;background:#11131bcc;border:1px solid var(--line);border-radius:6px;padding:2px 6px;font-size:10px;text-transform:uppercase;z-index:1}
+.cb{padding:11px 12px}.ct{font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.meta{font-size:11px;color:var(--muted);margin-top:4px}
+.empty{grid-column:1/-1;border:1px dashed #44495a;border-radius:14px;padding:36px;text-align:center;color:var(--muted)}
+.pager{display:flex;justify-content:center;align-items:center;gap:6px;margin:22px 0;flex-wrap:wrap}.pager button{min-width:38px;padding:8px 10px}.pager button.cur{background:var(--accent);border-color:var(--accent);color:#171322}
+.modal{display:none;position:fixed;inset:0;background:#08090dcc;z-index:20;align-items:center;justify-content:center;padding:16px}.modal.open{display:flex}
+.dialog{width:min(760px,100%);max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.dh h2{margin:0;font-size:18px;overflow-wrap:anywhere}
+.dmedia{width:100%;max-height:52vh;object-fit:contain;border-radius:12px;background:#0d0e13;display:block;margin-bottom:10px}
+.stage3d{height:380px;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#303241,#171923 72%);margin-bottom:10px}.stage3d canvas{width:100%;height:100%;display:block}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}.row>.f{flex:1;min-width:160px}
+.status{padding:10px 12px;border-radius:9px;background:#151720;color:var(--muted);font-size:12px;line-height:1.5;margin-top:12px}.status.good{color:var(--green)}.status.bad{color:var(--red)}
+.up{display:grid;gap:6px;margin-top:10px;font-size:12px}.up div{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;background:#151720;border-radius:8px}.up span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hide{display:none!important}
+textarea{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px;outline:none;font:inherit;resize:vertical;line-height:1.45}textarea:focus{border-color:var(--accent)}
+.cat.aibtn{background:linear-gradient(135deg,#2f2750,#27304a);border:1px solid #4a3f86;color:#e6dfff}.cat.aibtn:hover{border-color:var(--accent)}
+.dialog.wide{width:min(1060px,100%)}.dialog h3{margin:16px 0 8px;font-size:14px}
+.seg{display:inline-flex;gap:6px;flex-wrap:wrap}.seg button{padding:7px 12px}.seg button.on{border-color:var(--accent);background:#2a2740;color:#e6dfff}
+.aigrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}.aigrid>div{min-width:0}
+.chk{display:flex!important;gap:8px;align-items:center;margin:10px 0 0;color:var(--text)}.chk input{width:auto}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+details.notes{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#151720}details.notes summary{cursor:pointer;font-weight:650}details.notes li{margin:6px 0;color:var(--muted);line-height:1.5}
+canvas.aiprev{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:repeating-conic-gradient(#1b1d27 0 25%,#232634 0 50%) 0 0/16px 16px;display:block;margin-top:10px}
+@media(max-width:800px){.aigrid{grid-template-columns:1fr}.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){main{grid-template-columns:1fr}#cats{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);max-height:210px}section{padding:14px}.hact .opt{display:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<header><div class="brand"><span>3DiS</span> / KHO TÀI NGUYÊN</div>
+ <div class="hact"><span id="gitState" class="pill off">GitHub chưa kết nối</span><a class="opt" href="./rig.html">🦴 Tạo xương tự động</a><a class="opt" href="./skins.html">🎨 Skin &amp; biểu cảm</a><a class="opt" href="./tach-co-the.html">✂️ Tách cơ thể &amp; mảnh</a><a class="opt" href="./custom.html">✦ Custom nhân vật</a><a class="opt" href="./index.html">← Thư viện</a><button class="primary" id="addBtn">＋ Thêm item</button></div></header>
+<main>
+ <aside id="cats"></aside>
+ <section>
+  <div class="top"><h1 id="catTitle"></h1><input type="search" id="q" placeholder="Tìm theo tên…" autocomplete="off"><select id="sort"><option value="new">Mới nhất</option><option value="name">Tên A–Z</option></select><span class="muted" id="count"></span><button type="button" id="rtOpen" title="Dựng lại thumbnail cho nhiều item 3D cùng lúc">🔄 Tạo lại thumbnail</button></div>
+  <div class="grid" id="grid"></div><div class="pager" id="pager"></div>
+ </section>
+</main>
+
+<div class="modal" id="upModal"><div class="dialog">
+ <div class="dh"><h2>＋ Thêm item vào thư viện</h2><button class="quiet" data-close="upModal">✕</button></div>
+ <div class="row" style="margin-top:0"><div class="f"><label>Danh mục</label><select id="upCat"></select></div></div>
+ <div class="row"><div class="f"><label>Chọn file (có thể chọn nhiều)</label><input type="file" id="upFile" multiple></div></div>
+ <div class="row" id="nameRow"><div class="f"><label id="nameLbl">Tên hiển thị (để trống = lấy theo tên file)</label><input id="upName" maxlength="80"></div></div>
+ <div class="row hide" id="splitRow"><div class="f"><label style="display:flex;gap:8px;align-items:flex-start;text-transform:none;letter-spacing:0"><input type="checkbox" id="upSplit" checked style="width:auto;margin-top:3px"><span>Tách nhân vật theo từng mesh (khuyên dùng). Mỗi mesh thành 1 file nhỏ trong <b>characters/&lt;tên&gt;/</b>, xương lưu trong <b>&lt;tên&gt;.character.json</b>. Bỏ chọn = tải nguyên file như cũ.</span></label></div></div>
+ <div class="status" id="upStatus">Thumbnail được tạo tự động từ file (ảnh, khung hình video, dạng sóng âm thanh, hình 3D). Item được lưu lên GitHub và đồng bộ sang trang Custom.</div>
+ <div class="up" id="upList"></div>
+ <div class="row" style="justify-content:flex-end"><button data-close="upModal">Đóng</button><button class="primary" id="upGo">☁ Tải lên &amp; đồng bộ GitHub</button></div>
+</div></div>
+<div class="modal" id="aiModal"><div class="dialog wide">
+ <div class="dh"><h2>🤖 Nhờ AI tạo ảnh</h2><button class="quiet" data-close="aiModal">✕</button></div>
+ <div class="muted" style="margin-bottom:12px;line-height:1.5">Không cần API key: tạo prompt chuẩn → dán vào Claude / ChatGPT / Gemini / Dola… → tải ảnh về → kiểm tra &amp; đưa vào kho ở bước ③.</div>
+ <div class="row" style="margin-top:0"><div class="seg" id="aiTypes"></div><div class="seg" id="aiLang" style="margin-left:auto" title="Ngôn ngữ của prompt gửi cho AI. Tiếng Anh thường cho kết quả ổn định hơn."><button data-lang="en">Prompt English</button><button data-lang="vi">Prompt Tiếng Việt</button></div></div>
+ <div class="aigrid">
+  <div><h3>① Mô tả</h3><div id="aiForm"></div></div>
+  <div><h3>② Prompt gửi cho AI</h3><textarea id="aiPrompt" rows="18" readonly onfocus="this.select()"></textarea>
+   <div class="row"><button class="primary" id="aiCopy">📋 Sao chép prompt</button><button id="aiTxt" title="Tải prompt thành file .txt khi sao chép bị cắt vì quá dài">⬇ Tải .txt</button></div>
+   <div class="status" id="aiAttach"></div><details class="notes" id="aiNotes"></details></div>
+ </div>
+ <h3>③ Nhận ảnh AI vừa tạo → kiểm tra → đưa vào kho</h3><div id="aiStep3"></div>
+</div></div>
+<div class="modal" id="rtModal"><div class="dialog">
+ <div class="dh"><h2>🔄 Tạo lại thumbnail 3D</h2><button class="quiet" data-close="rtModal" id="rtX">✕</button></div>
+ <div class="muted" style="line-height:1.5">Dựng lại ảnh đại diện từ chính file 3D trên GitHub rồi ghi đè thumbnail cũ. Áp dụng cho item 3D (trang phục, bối cảnh) và nhân vật gốc. Nhân vật Custom thì đổi ảnh ở ✏️ Chỉnh sửa hoặc trang Custom.</div>
+ <div class="row"><div class="f"><label>Phạm vi</label><select id="rtScope"></select></div></div>
+ <label class="chk"><input type="checkbox" id="rtMissing"> Chỉ item chưa có thumbnail (hoặc ảnh bị lỗi)</label>
+ <div class="status" id="rtStatus">Chưa chạy.</div><div class="up" id="rtList" style="max-height:220px;overflow:auto"></div>
+ <div class="row" style="justify-content:flex-end"><button id="rtStop" class="hide">Dừng</button><button data-close="rtModal" id="rtClose">Đóng</button><button class="primary" id="rtGo">🔄 Bắt đầu</button></div>
+</div></div>
+<div class="modal" id="detail"><div class="dialog"><div class="dh"><h2 id="dTitle"></h2><button class="quiet" id="dClose">✕</button></div><div id="dBody"></div></div></div>
+
+<script type="module">
+import {bulkPicker,askDelete,deleteCharacter} from './js/bulk-delete.js?v=1';
+import * as THREE from 'three';
+import * as M from './js/model-loader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import * as K from './js/character-kit.js?v=st1';
+import * as P from './js/character-pack.js';
+import * as AI from './js/ai-image-kit.js';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const fold = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase();
+const say = (el, msg, type = '') => { el.textContent = msg; el.className = 'status ' + type; };
+const INDEX = 'library/assets.json', PAGE = 12, MAX_BYTES = 90 * 1048576, TW = 320, TH = 240;
+
+const MEDIA = [
+  {id: 'bgimage', label: 'Ảnh nền', icon: '🖼️', kind: 'image', accept: 'image/*'},
+  {id: 'bgvideo', label: 'Video nền', icon: '🎬', kind: 'video', accept: 'video/*'},
+  {id: 'bgmusic', label: 'Nhạc nền', icon: '🎵', kind: 'audio', accept: 'audio/*'},
+  {id: 'sfx', label: 'Âm thanh hiệu ứng', icon: '🔊', kind: 'audio', accept: 'audio/*'}
+];
+const WEAR = K.SLOTS.map(s => ({...s, kind: 'model', accept: M.acceptOf(M.ITEM_EXTS)}));
+const ENV = [
+  {id: 'env-ground', label: 'Đất & mặt nền', icon: '🟫'}, {id: 'env-table', label: 'Bàn', icon: '🪑'}, {id: 'env-chair', label: 'Ghế', icon: '💺'},
+  {id: 'env-tree', label: 'Cây', icon: '🌳'}, {id: 'env-room', label: 'Phòng học & nội thất', icon: '🏫'}, {id: 'env-cloud', label: 'Mây', icon: '☁️'},
+  {id: 'env-mountain', label: 'Núi', icon: '⛰️'}, {id: 'env-rock', label: 'Đá', icon: '🪨'}, {id: 'env-building', label: 'Nhà & công trình', icon: '🏠'},
+  {id: 'env-prop', label: 'Đồ vật khác', icon: '📦'},
+  {id: 'env-scene', label: 'Cảnh 3D nhập ngoài (Blender…)', icon: '🗺️'}
+].map(c => ({...c, kind: 'model', accept: M.acceptOf(M.ITEM_EXTS), env: true}));
+const CHAR_CAT = {id: 'character', label: 'Nhân vật (characters/)', icon: '🧍', kind: 'character', accept: M.acceptOf(M.CHAR_EXTS)};
+const PROJ_CAT = {id: 'project', label: 'Dự án phim (projects/)', icon: '🎞️', kind: 'project'};
+const SCENE_CAT = {id: 'scene', label: 'Cảnh mẫu đã lưu', icon: '🏞️', kind: 'scene'}, SCENES = 'library/scenes.json';
+const CATS = [...MEDIA, ...ENV, ...WEAR], catOf = id => id === CHAR_CAT.id ? CHAR_CAT : id === PROJ_CAT.id ? PROJ_CAT : id === SCENE_CAT.id ? SCENE_CAT : CATS.find(c => c.id === id);
+const S = {broken: new Set(), items: [], chars: [], projs: [], scenes: [], cat: new URLSearchParams(location.search).get('cat') || '', q: '', sort: 'new', page: 1, fresh: new Map(), pending: [], pendingChars: [], newChars: []};
+const allItems = () => S.items.concat(S.chars, S.projs, S.scenes);
+if (S.cat && !catOf(S.cat)) S.cat = '';
+
+/* ---------------- Danh sách ---------------- */
+function renderCats() {
+  const n = id => allItems().filter(x => x.category === id).length;
+  const btn = (id, label, icon, count) => '<button class="cat' + (S.cat === id ? ' active' : '') + '" data-cat="' + id + '"><span>' + icon + ' ' + esc(label) + '</span><b>' + count + '</b></button>';
+  $('cats').innerHTML = btn('', 'Tất cả', '📚', allItems().length) + '<div class="cg">Tạo bằng AI</div><button class="cat aibtn" data-ai="1" title="Tạo prompt cho ảnh thường, ảnh 360°, ảnh biểu cảm"><span>🤖 Nhờ AI tạo ảnh</span><b>3 loại</b></button><div class="cg">Nhân vật</div>' + btn(CHAR_CAT.id, CHAR_CAT.label + ' (gốc + Custom)', CHAR_CAT.icon, n(CHAR_CAT.id)) + '<div class="cg">Skin nhân vật</div><a href="./skins.html" style="display:block;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text)">🎨 Skin &amp; biểu cảm →</a>' + '<div class="cg">Dự án</div>' + btn(PROJ_CAT.id, PROJ_CAT.label, PROJ_CAT.icon, n(PROJ_CAT.id)) + '<div class="cg">Nền &amp; âm thanh</div>' + MEDIA.map(c => btn(c.id, c.label, c.icon, n(c.id))).join('') +
+    '<div class="cg">Bối cảnh 3D</div>' + btn(SCENE_CAT.id, SCENE_CAT.label, SCENE_CAT.icon, n(SCENE_CAT.id)) + ENV.map(c => btn(c.id, c.label, c.icon, n(c.id))).join('') +
+    '<div class="cg">Trang phục &amp; phụ kiện</div>' + WEAR.map(c => btn(c.id, c.label, c.icon, n(c.id))).join('');
+}
+function view() {
+  const k = fold(S.q).trim();
+  const a = allItems().filter(x => (!S.cat || x.category === S.cat) && (!k || fold([x.name, catOf(x.category)?.label, x.ext].join(' ')).includes(k)));
+  return a.sort(S.sort === 'name' ? (x, y) => x.name.localeCompare(y.name, 'vi') : (x, y) => (y.createdAt || '').localeCompare(x.createdAt || ''));
+}
+const thumbPath = x => x.thumbPath || String(x.thumbnail || '').replace(/^\.\//, '');
+const fmtSize = b => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+function card(x) {
+  const c = catOf(x.category) || {icon: '📦', label: x.category};
+  return '<article class="card" data-id="' + esc(x.id) + '" data-sel="' + esc(x.id) + '"><div class="thumb"><div class="ph">' + c.icon + '</div><img alt="" loading="lazy" data-th="' + esc(thumbPath(x)) + '" data-id="' + esc(x.id) + '"><span class="badge">' + esc(x.ext) + '</span></div>' +
+    '<div class="cb"><div class="ct" title="' + esc(x.name) + '">' + esc(x.name) + '</div><div class="meta">' + esc(c.label) + ' · ' + (x.kind === 'scene' ? x.ref.props + ' mô hình' : x.kind === 'project' ? x.ref.scenes + ' cảnh' + (x.ref.legacy ? ' · thư mục cũ' : '') : x.kind === 'character' ? (x.ref.type === 'custom' ? 'Custom · ' + x.ref.items + ' món đồ' : 'Model gốc') : fmtSize(x.size || 0)) + (x.duration ? ' · ' + Number(x.duration).toFixed(1) + 's' : '') + '</div></div></article>';
+}
+function render() {
+  renderCats();
+  const a = view(), pages = Math.max(1, Math.ceil(a.length / PAGE));
+  S.page = Math.min(Math.max(S.page, 1), pages);
+  const c = S.cat ? catOf(S.cat) : null;
+  $('catTitle').textContent = c ? c.icon + ' ' + c.label : '📚 Tất cả item';
+  $('count').textContent = a.length + ' item';
+  $('grid').innerHTML = a.length ? a.slice((S.page - 1) * PAGE, S.page * PAGE).map(card).join('') :
+    '<div class="empty">' + (allItems().length ? 'Không có item nào khớp.' : 'Thư viện đang trống. Bấm “＋ Thêm item” để tải file đầu tiên.') + '</div>';
+  for (const img of $('grid').querySelectorAll('img[data-th]')) {
+    const fr = S.fresh.get(img.dataset.id);
+    if (!img.dataset.th && !fr) { img.remove(); continue; }
+    if (fr) img.src = fr.thumb; else if (/^data:/.test(img.dataset.th)) img.src = img.dataset.th; else K.setSrc(img, img.dataset.th, () => { S.broken.add(img.dataset.id); img.remove(); });
+  }
+  const set = [...new Set([1, pages, S.page - 1, S.page, S.page + 1])].filter(p => p >= 1 && p <= pages).sort((x, y) => x - y);
+  let html = '', last = 0;
+  if (pages > 1) {
+    html = '<button data-pg="' + (S.page - 1) + '"' + (S.page === 1 ? ' disabled' : '') + '>‹</button>';
+    for (const p of set) { if (p - last > 1) html += '<span class="muted">…</span>'; html += '<button data-pg="' + p + '" class="' + (p === S.page ? 'cur' : '') + '">' + p + '</button>'; last = p; }
+    html += '<button data-pg="' + (S.page + 1) + '"' + (S.page === pages ? ' disabled' : '') + '>›</button>';
+  }
+  $('pager').innerHTML = html;
+}
+$('cats').onclick = e => { if (e.target.closest('[data-ai]')) return openAI(); const b = e.target.closest('[data-cat]'); if (!b) return; S.cat = b.dataset.cat; S.page = 1; history.replaceState(null, '', S.cat ? '?cat=' + S.cat : location.pathname); render(); };
+$('pager').onclick = e => { const b = e.target.closest('[data-pg]'); if (!b || b.disabled) return; S.page = +b.dataset.pg; render(); scrollTo({top: 0, behavior: 'smooth'}); };
+$('q').oninput = e => { S.q = e.target.value; S.page = 1; render(); };
+$('sort').onchange = e => { S.sort = e.target.value; S.page = 1; render(); };
+$('grid').onclick = e => { const c = e.target.closest('.card'); if (c) openDetail(c.dataset.id).catch(err => alert(err.message)); };
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => $(b.dataset.close).classList.remove('open'));
+
+/* ---------------- Chi tiết / xem ---------------- */
+let viewer = null, vtoken = 0;
+function closeDetail() { vtoken++; if (viewer) viewer.stop(); viewer = null; $('dBody').innerHTML = ''; $('detail').classList.remove('open'); }
+$('dClose').onclick = closeDetail;
+$('detail').addEventListener('click', e => { if (e.target === $('detail')) closeDetail(); });
+async function getBytes(it) {
+  const fr = S.fresh.get(it.id);
+  return fr && fr.blob ? (await fetch(fr.blob)).arrayBuffer() : K.fetchRepoBytes(it.path);
+}
+const parseModel = (ext, buf) => M.parseModel(ext, buf);
+function frame(obj, cam) {
+  const box = new THREE.Box3().setFromObject(obj), size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
+  obj.position.sub(ctr);
+  const rad = Math.max(size.length() / 2, 1e-3), dist = rad / Math.sin(THREE.MathUtils.degToRad(cam.fov / 2)) * 1.05;
+  cam.near = dist / 200; cam.far = dist * 20; cam.position.set(dist * .45, dist * .25, dist * .85); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix();
+  return dist;
+}
+function lights(sc) { sc.add(new THREE.HemisphereLight(0xffffff, 0x777080, 2)); const d = new THREE.DirectionalLight(0xffffff, 2); d.position.set(3, 5, 5); sc.add(d); }
+async function mount3D(stage, it, my) {
+  const buf = await getBytes(it), obj = await parseModel(it.ext, buf);
+  if (my !== vtoken) return null;
+  const r = new THREE.WebGLRenderer({antialias: true, alpha: true});
+  r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.outputColorSpace = THREE.SRGBColorSpace;
+  r.setSize(stage.clientWidth || 600, stage.clientHeight || 380, false); stage.appendChild(r.domElement);
+  const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, (stage.clientWidth || 600) / (stage.clientHeight || 380), .01, 1000);
+  lights(sc); sc.add(obj); frame(obj, cam);
+  const ctl = new OrbitControls(cam, r.domElement); ctl.enableDamping = true; ctl.autoRotate = true; ctl.autoRotateSpeed = 2;
+  let raf = 0; (function tick() { raf = requestAnimationFrame(tick); ctl.update(); r.render(sc, cam); })();
+  return {capture(mime) { r.render(sc, cam); const c = mkCanvas(), x = c.getContext('2d'); x.fillStyle = '#242633'; x.fillRect(0, 0, TW, TH); cover(x, r.domElement, r.domElement.width, r.domElement.height); return c.toDataURL(mime || 'image/png', .9); },
+    stop() { cancelAnimationFrame(raf); ctl.dispose(); obj.traverse(o => { if (o.geometry) o.geometry.dispose(); }); r.dispose(); }};
+}
+async function openDetail(id) {
+  const it = allItems().find(x => x.id === id); if (!it) return;
+  if (it.kind === 'character') return openCharDetail(it);
+  if (it.kind === 'project') return openProjDetail(it);
+  if (it.kind === 'scene') return openSceneDetail(it);
+  const c = catOf(it.category) || {label: it.category, icon: '📦'}, fr = S.fresh.get(id), my = ++vtoken;
+  if (viewer) { viewer.stop(); viewer = null; }
+  $('dTitle').textContent = it.name;
+  const media = {image: '<img id="dMedia" class="dmedia" alt="">', video: '<video id="dMedia" class="dmedia" controls playsinline loop></video>',
+    audio: '<img id="dThumb" class="dmedia" style="max-height:200px" alt=""><audio id="dMedia" controls style="width:100%"></audio>', model: '<div class="stage3d" id="dStage"></div>'}[it.kind] || '';
+  $('dBody').innerHTML = media + '<div class="meta">' + esc(c.icon + ' ' + c.label) + ' · ' + esc(it.ext.toUpperCase()) + ' · ' + fmtSize(it.size || 0) + (it.duration ? ' · ' + Number(it.duration).toFixed(1) + 's' : '') + ' · ' + new Date(it.createdAt || Date.now()).toLocaleDateString('vi-VN') + '</div><div class="meta">' + esc(it.path) + '</div>' +
+    '<div class="row"><a href="' + esc(K.repoRaw(it.path)) + '" target="_blank" rel="noopener"><button type="button">Mở file gốc ↗</button></a>' + (it.category === 'env-scene' ? '<a href="./scenes.html#add=' + encodeURIComponent(it.id) + '"><button type="button" class="primary">🏞 Tạo cảnh mẫu từ file này</button></a>' : '') + (it.kind === 'model' && !c.env ? '<a href="./custom.html"><button type="button">✦ Dùng trong Custom</button></a>' : '') + (it.kind === 'model' ? '<button type="button" id="dSnap" title="Xoay mô hình tới góc đẹp rồi bấm để lưu làm thumbnail">📸 Chụp góc đang xem</button><button type="button" id="dRe" title="Dựng lại thumbnail theo góc mặc định">🔄 Tạo lại tự động</button>' : '') + '<button class="danger quiet" id="dDel" style="margin-left:auto" title="Chỉ ẩn khỏi danh sách, file trên GitHub vẫn còn">Gỡ khỏi thư viện</button><button class="danger" id="dPurge">🗑 Xóa vĩnh viễn</button></div><div class="status hide" id="dStatus"></div>';
+  $('detail').classList.add('open');
+  $('dDel').onclick = () => removeItem(id);
+  $('dPurge').onclick = () => purgeItem(id);
+  if ($('dRe')) { $('dRe').onclick = () => detailRethumb(it, false); $('dSnap').onclick = () => detailRethumb(it, true); }
+  const m = $('dMedia'); if (m) { if (fr && fr.blob) m.src = fr.blob; else K.setSrc(m, it.path, () => {}); }
+  const t = $('dThumb'); if (t) { if (fr) t.src = fr.thumb; else K.setSrc(t, thumbPath(it), () => t.remove()); }
+  if (it.kind === 'model') {
+    try { viewer = await mount3D($('dStage'), it, my); }
+    catch (e) { if (my === vtoken) $('dStage').outerHTML = '<div class="status bad">Không dựng được mô hình: ' + esc(e.message) + '</div>'; }
+  }
+}
+function openCharDetail(it) {
+  vtoken++; if (viewer) { viewer.stop(); viewer = null; }
+  const r = it.ref, q = encodeURIComponent, custom = r.type === 'custom', base = custom ? r.base : r.file;
+  $('dTitle').textContent = it.name;
+  $('dBody').innerHTML = '<img id="dThumb" class="dmedia" style="max-height:340px" alt="">' +
+    '<div class="meta">🧍 Nhân vật · ' + (custom ? 'Custom · ' + r.items + ' món đồ (tóc, mũ, trang phục…)' : 'Model gốc') + (it.createdAt ? ' · ' + new Date(it.createdAt).toLocaleDateString('vi-VN') : '') + '</div>' +
+    '<div class="meta">Nhân vật gốc: ' + esc(base) + '</div>' +
+    '<div class="row"><a href="./custom.html?' + (custom ? 'char=' + q(r.id) : 'model=' + q(r.file)) + '"><button type="button" class="primary">✦ ' + (custom ? 'Mở để chỉnh trong Custom' : 'Custom nhân vật này') + '</button></a>' +
+    '<a href="./apply.html?model=' + q(base) + '"><button type="button">▶ Xem animation</button></a>' + (custom ? '' : '<a href="./rig.html?model=' + q(r.file) + '"><button type="button">🦴 Chỉnh xương</button></a>') + '<a href="./studio.html"><button type="button">🎬 Dùng trong Studio</button></a><button type="button" id="dEdit" style="margin-left:auto" title="Đổi tên, đổi ảnh đại diện">✏️ Chỉnh sửa</button>' + (custom ? '' : '<button type="button" id="dRe" title="Dựng lại thumbnail từ model">🔄 Tạo lại thumbnail</button>') + '<button class="danger" id="dPurge">🗑 Xóa vĩnh viễn</button></div><div id="dEditBox"></div><div class="status hide" id="dStatus"></div>';
+  $('detail').classList.add('open');
+  $('dPurge').onclick = () => purgeChar(it);
+  $('dEdit').onclick = () => editChar(it);
+  if ($('dRe')) $('dRe').onclick = () => detailRethumb(it, false);
+  const t = $('dThumb'), tp = thumbPath(it), fr = S.fresh.get(it.id);
+  if (fr && fr.thumb) t.src = fr.thumb; else if (!tp) t.remove(); else if (/^data:/.test(tp)) t.src = tp; else K.setSrc(t, tp, () => t.remove());
+}
+/* ---------------- Chỉnh sửa nhân vật: đổi tên + đổi ảnh đại diện ---------------- */
+const imgToThumb = (file, type) => new Promise((res, rej) => {
+  const u = URL.createObjectURL(file), im = new Image();
+  im.onload = () => { const k = Math.min(1, 512 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL(type, .88)); };
+  im.onerror = () => { URL.revokeObjectURL(u); rej(Error('không đọc được file ảnh')); };
+  im.src = u;
+});
+function editChar(it) {
+  const r = it.ref, custom = r.type === 'custom', box = $('dEditBox');
+  box.innerHTML = '<div class="row" style="align-items:flex-end"><div class="f"><label>Tên hiển thị</label><input id="eName" type="text" maxlength="60" value="' + esc(it.name) + '"></div>' +
+    '<div class="f"><label>Ảnh đại diện mới (tùy chọn)</label><input id="eThumb" type="file" accept="image/png,image/jpeg,image/webp"></div></div>' +
+    '<div class="meta" style="margin-top:8px">' + (custom ? 'Đổi tên sẽ ghi vào dữ liệu Custom của nhân vật.' : 'Model gốc: chỉ đổi tên hiển thị trong kho; tên file giữ nguyên nên dự án và nhân vật Custom đang dùng không bị hỏng.') + ' Trang phục chỉnh trong Custom.</div>' +
+    '<div class="row"><button type="button" class="primary" id="eSave">💾 Lưu thay đổi</button><button type="button" class="quiet" id="eCancel">Hủy</button></div>';
+  $('eCancel').onclick = () => { box.innerHTML = ''; };
+  $('eSave').onclick = () => saveChar(it);
+  $('eName').focus();
+}
+async function saveChar(it) {
+  if (!K.auth().token) { alert('Cần GitHub token (trang Thư viện → ⚙ Cài đặt).'); return; }
+  const r = it.ref, custom = r.type === 'custom', name = $('eName').value.trim().slice(0, 60), file = $('eThumb').files[0];
+  if (!name) { alert('Tên không được để trống.'); return; }
+  const nameChanged = name !== it.name;
+  if (!nameChanged && !file) { $('dEditBox').innerHTML = ''; return; }
+  const st = $('dStatus'), btns = [...$('dBody').querySelectorAll('button')];
+  btns.forEach(b => { b.disabled = true; }); st.classList.remove('hide');
+  try {
+    let tp = thumbPath(it), data = null;
+    if (file) {
+      if (!/^image\//.test(file.type)) throw Error('file ảnh không hợp lệ');
+      const jpg = /\.jpe?g$/i.test(tp || '');
+      data = await imgToThumb(file, jpg ? 'image/jpeg' : 'image/png');
+      if (!tp || /^data:/.test(tp)) tp = custom ? 'characters/custom/thumbs/' + r.id + '.png' : 'library/thumbnails/characters/' + K.slug(M.stripExt(r.file)) + '.png';
+      say(st, 'Đang tải ảnh đại diện…'); await K.ghPutDataUrl(tp, data, 'Update character thumbnail ' + name);
+    }
+    say(st, 'Đang lưu thông tin…');
+    if (custom) {
+      const dataPath = 'characters/custom/' + r.id + '.json';
+      if (nameChanged) { const doc = await K.readJSON(dataPath, null); if (doc) { doc.name = name; await K.ghPutText(dataPath, JSON.stringify(doc, null, 2), 'Rename custom character ' + name); } }
+      const idx = (await K.readJSON('characters/custom/index.json', {version: 1, characters: []})) || {version: 1, characters: []}, c = (idx.characters || []).find(x => x.id === r.id);
+      if (c) { c.name = name; if (data) c.thumbnail = './' + tp; await K.ghPutText('characters/custom/index.json', JSON.stringify(idx, null, 2), 'Update custom character ' + name); }
+    } else {
+      const m = (await K.readJSON('library/manifest.json', {version: 1, characters: {}})) || {version: 1, characters: {}};
+      m.characters = m.characters || {};
+      const e = m.characters[r.file] = {...(m.characters[r.file] || {})};
+      if (name === M.stripExt(r.file)) delete e.displayName; else e.displayName = name;
+      if (data) e.thumbnail = './' + tp;
+      await K.ghPutText('library/manifest.json', JSON.stringify(m, null, 2), 'Update character ' + r.file);
+    }
+    it.name = name; if (data) { it.thumbPath = tp; S.fresh.set(it.id, {thumb: data}); }
+    $('dTitle').textContent = name; const t = $('dThumb'); if (t && data) t.src = data;
+    $('dEditBox').innerHTML = ''; say(st, '✓ Đã lưu thay đổi.', 'good'); btns.forEach(b => { b.disabled = false; }); render();
+  } catch (e) { say(st, 'Chưa lưu được: ' + e.message, 'bad'); btns.forEach(b => { b.disabled = false; }); }
+}
+async function removeItem(id) {
+  if (!K.auth().token) { alert('Cần GitHub token (trang Thư viện → ⚙ Cài đặt).'); return; }
+  if (!confirm('Gỡ item này khỏi thư viện? File trên GitHub vẫn được giữ lại để tránh xóa nhầm.')) return;
+  try {
+    const latest = (await K.readJSON(INDEX, {version: 1, items: []})) || {};
+    const items = (latest.items || []).filter(x => x.id !== id);
+    await K.ghPutText(INDEX, JSON.stringify({version: 1, items}, null, 2), 'Remove library item');
+    S.items = items; closeDetail(); render();
+  } catch (e) { alert('Không cập nhật được GitHub: ' + e.message); }
+}
+
+/* ---------------- Xóa vĩnh viễn trên GitHub ---------------- */
+/** Hỏi xác nhận → chạy task(st) → làm mới. Lỗi giữa chừng: bấm xóa lại để tiếp tục (file đã xóa được bỏ qua). */
+async function runDelete(confirmText, task) {
+  if (!K.auth().token) { alert('Cần GitHub token (trang Thư viện → ⚙ Cài đặt).'); return; }
+  if (!confirm(confirmText)) return;
+  const st = $('dStatus'), btns = [...$('dBody').querySelectorAll('button')];
+  btns.forEach(b => { b.disabled = true; }); st.classList.remove('hide');
+  try { await task(t => say(st, t)); closeDetail(); render(); }
+  catch (e) { say(st, 'Chưa xóa xong: ' + e.message + ' — bấm “Xóa vĩnh viễn” lần nữa để tiếp tục (phần đã xóa sẽ được bỏ qua).', 'bad'); btns.forEach(b => { b.disabled = false; }); }
+}
+const THIS_COMMIT = 'đều khôi phục được từ lịch sử commit trên GitHub';
+async function purgeItem(id) {
+  const it = S.items.find(x => x.id === id); if (!it) return;
+  await runDelete('Xóa VĨNH VIỄN “' + it.name + '” khỏi GitHub?\n\nFile gốc và thumbnail sẽ bị xóa khỏi repo (' + THIS_COMMIT + '). Dự án hoặc nhân vật Custom đang dùng file này sẽ không tải được nữa.', async st => {
+    const tp = thumbPath(it);
+    st('Đang xóa file…'); await K.ghDelete(it.path, 'Delete library item ' + it.name);
+    if (tp && !/^data:/.test(tp)) { st('Đang xóa thumbnail…'); await K.ghDelete(tp, 'Delete library thumbnail ' + it.name); }
+    st('Đang cập nhật danh mục…');
+    const latest = (await K.readJSON(INDEX, {version: 1, items: []})) || {}, items = (latest.items || []).filter(x => x.id !== id);
+    await K.ghPutText(INDEX, JSON.stringify({version: 1, items}, null, 2), 'Delete library item ' + it.name);
+    S.items = items; S.fresh.delete(id); S.pending = S.pending.filter(x => x.id !== id);
+  });
+}
+async function purgeChar(it) {
+  const r = it.ref, custom = r.type === 'custom';
+  const deps = custom ? [] : S.chars.filter(x => x.ref.type === 'custom' && x.ref.base === r.file).map(x => x.name);
+  const warn = deps.length ? '\n\n⚠ ' + deps.length + ' nhân vật Custom đang dùng nhân vật này làm gốc (' + deps.slice(0, 5).join(', ') + (deps.length > 5 ? '…' : '') + ') — chúng sẽ KHÔNG mở được nữa. Hãy xóa chúng trước nếu không cần.' : '';
+  await runDelete('Xóa VĨNH VIỄN nhân vật “' + it.name + '” khỏi GitHub?\n\n' + (custom ? 'Dữ liệu Custom, thumbnail và các file đồ đã tải riêng cho nhân vật này sẽ bị xóa.' : 'File model (hoặc thư mục các mesh), thumbnail và mục trong manifest sẽ bị xóa.') + ' Tất cả ' + THIS_COMMIT + '.' + warn, async st => {
+    const tp = thumbPath(it), prog = (i, n, p) => st('Đang xóa ' + i + '/' + n + ': ' + p.split('/').pop());
+    if (custom) {
+      const dataPath = 'characters/custom/' + r.id + '.json', doc = await K.readJSON(dataPath, null), files = [];
+      for (const g of (doc && doc.items) || []) for (const p of g.pieces || []) { const fp = p.file && p.file.path; if (fp && fp.startsWith('characters/items/' + r.id + '-')) files.push(fp); }
+      await K.ghDeleteMany(files, 'Delete custom item of ' + it.name, prog);
+      if (tp) await K.ghDelete(tp, 'Delete custom character thumbnail ' + it.name);
+      await K.ghDelete(dataPath, 'Delete custom character ' + it.name);
+      st('Đang cập nhật danh sách Custom…');
+      const idx = (await K.readJSON('characters/custom/index.json', {version: 1, characters: []})) || {version: 1, characters: []};
+      idx.characters = (idx.characters || []).filter(x => x.id !== r.id);
+      await K.ghPutText('characters/custom/index.json', JSON.stringify(idx, null, 2), 'Delete custom character ' + it.name);
+    } else {
+      const file = r.file, path = 'characters/' + file;
+      if (M.isPackFile(file)) {
+        const man = await K.readJSON(path, null);
+        if (man && man.folder) await K.ghDeleteTree('characters/' + man.folder, 'Delete character parts ' + it.name, prog);
+      }
+      if (tp) await K.ghDelete(tp, 'Delete character thumbnail ' + it.name);
+      st('Đang xóa ' + file + '…'); await K.ghDelete(path, 'Delete character ' + file);
+      st('Đang cập nhật manifest…');
+      const m = (await K.readJSON('library/manifest.json', {})) || {};
+      if (m.characters && m.characters[file]) { delete m.characters[file]; await K.ghPutText('library/manifest.json', JSON.stringify(m, null, 2), 'Delete character ' + file + ' from manifest'); }
+    }
+    S.newChars = S.newChars.filter(x => x.id !== it.id); S.pendingChars = S.pendingChars.filter(x => x.file !== r.file); S.fresh.delete(it.id);
+    S.chars = S.chars.filter(x => x.id !== it.id);
+  });
+}
+
+/* ---------------- Dự án phim (projects/) ---------------- */
+async function loadProjects() {
+  try {
+    const out = [];
+    for (const [dir, legacy] of [['projects', false], ['film-projects', true]]) {
+      const files = (await K.listDir(dir)).filter(x => x.type === 'file' && /\.json$/i.test(x.name));
+      const docs = await Promise.all(files.map(x => K.readJSON(x.path, null).catch(() => null)));
+      files.forEach((x, i) => {
+        const d = docs[i] || {}, id = d.id || x.name.replace(/\.json$/i, '');
+        out.push({id: 'proj:' + x.path, name: d.name || id, category: PROJ_CAT.id, kind: 'project', ext: 'json', size: x.size || 0, thumbPath: '', createdAt: d.updated ? new Date(d.updated).toISOString() : '', ref: {path: x.path, id, scenes: Array.isArray(d.scenes) ? d.scenes.length : 0, legacy}});
+      });
+    }
+    S.projs = out; render();
+  } catch (e) { console.warn('Không nạp được danh sách dự án:', e); }
+}
+function openProjDetail(it) {
+  vtoken++; if (viewer) { viewer.stop(); viewer = null; }
+  const r = it.ref;
+  $('dTitle').textContent = it.name;
+  $('dBody').innerHTML = '<div class="meta">🎞️ Dự án phim · ' + r.scenes + ' cảnh' + (it.createdAt ? ' · cập nhật ' + new Date(it.createdAt).toLocaleDateString('vi-VN') : '') + '</div><div class="meta">' + esc(r.path) + (r.legacy ? ' (thư mục cũ — Studio hiện dùng projects/)' : '') + '</div>' +
+    '<div class="row"><a href="./studio.html#p=' + encodeURIComponent(r.id) + '"><button type="button" class="primary">🎬 Mở trong Studio</button></a><a href="' + esc(K.repoRaw(r.path)) + '" target="_blank" rel="noopener"><button type="button">Mở file ↗</button></a><button class="danger" id="dPurge" style="margin-left:auto">🗑 Xóa vĩnh viễn</button></div><div class="status hide" id="dStatus"></div>';
+  $('detail').classList.add('open');
+  $('dPurge').onclick = () => purgeProject(it);
+}
+async function purgeProject(it) {
+  const r = it.ref;
+  await runDelete('Xóa VĨNH VIỄN dự án “' + it.name + '” khỏi GitHub?\n\nFile ' + r.path + ' sẽ bị xóa (' + THIS_COMMIT + '). Bản lưu trong trình duyệt này cũng bị xóa để Studio không tự đẩy lên lại. Ảnh, video, âm thanh trong kho thư viện KHÔNG bị ảnh hưởng.', async st => {
+    st('Đang xóa ' + r.path + '…'); await K.ghDelete(r.path, 'Delete project ' + it.name);
+    try {   // dọn bản cục bộ của Studio (cùng trình duyệt) để không bị đẩy lại lên GitHub
+      const a = JSON.parse(localStorage.getItem('3dis.projects') || '[]'); if (Array.isArray(a)) localStorage.setItem('3dis.projects', JSON.stringify(a.filter(p => p.id !== r.id)));
+      const sh = JSON.parse(localStorage.getItem('3dis.proj.sha') || '{}'); if (sh && sh[r.id]) { delete sh[r.id]; localStorage.setItem('3dis.proj.sha', JSON.stringify(sh)); }
+    } catch (e) { /* bỏ qua */ }
+    S.projs = S.projs.filter(x => x.id !== it.id);
+  });
+}
+
+/* ---------------- Cảnh mẫu (library/scenes.json, tạo ở scenes.html) ---------------- */
+function setScenes(list) {
+  S.scenes = list.map(x => ({id: 'scene:' + x.id, name: x.name || 'Cảnh', category: SCENE_CAT.id, kind: 'scene', ext: 'cảnh', size: 0, createdAt: '', thumbPath: String(x.thumb || '').startsWith('data:image/') ? x.thumb : '', ref: {id: x.id, props: (x.props || []).length}}));
+  render();
+}
+async function readScenes() { const d = await K.readJSON(SCENES, {version: 1, scenes: []}); return Array.isArray(d?.scenes) ? d.scenes : []; }
+async function loadScenes() { try { setScenes(await readScenes()); } catch (e) { console.warn('Không nạp được cảnh mẫu:', e); } }
+async function writeScenes(change, msg) {
+  const list = change(await readScenes());
+  await K.ghPutText(SCENES, JSON.stringify({version: 1, scenes: list}, null, 1), msg);
+  setScenes(list);
+}
+function openSceneDetail(it) {
+  vtoken++; if (viewer) { viewer.stop(); viewer = null; }
+  $('dTitle').textContent = it.name;
+  $('dBody').innerHTML = (it.thumbPath ? '<img class="dmedia" alt="" src="' + esc(it.thumbPath) + '">' : '<div class="meta">Chưa có ảnh: mở cảnh rồi bấm Lưu lại.</div>') +
+    '<div class="meta">🏞️ Cảnh mẫu · ' + it.ref.props + ' mô hình</div>' +
+    '<div class="row"><a href="./scenes.html#' + encodeURIComponent(it.ref.id) + '"><button type="button" class="primary">Mở để chỉnh</button></a><button type="button" id="dName">✏️ Đổi tên</button><button class="danger" id="dPurge" style="margin-left:auto">🗑 Xóa vĩnh viễn</button></div><div class="status hide" id="dStatus"></div>';
+  $('detail').classList.add('open');
+  $('dName').onclick = async () => {
+    const name = (prompt('Tên mới', it.name) || '').trim(); if (!name) return;
+    try { await writeScenes(l => l.map(x => x.id === it.ref.id ? {...x, name} : x), 'Đổi tên cảnh mẫu: ' + name); closeDetail(); }
+    catch (e) { alert('Chưa đổi được tên: ' + e.message); }
+  };
+  $('dPurge').onclick = () => runDelete('Xóa VĨNH VIỄN cảnh “' + it.name + '”? Mô hình trong kho không bị ảnh hưởng.', async st => {
+    st('Đang xóa…'); await writeScenes(l => l.filter(x => x.id !== it.ref.id), 'Xóa cảnh mẫu: ' + it.name);
+  });
+}
+
+/* ---------------- Tạo thumbnail tự động ---------------- */
+const mkCanvas = () => { const c = document.createElement('canvas'); c.width = TW; c.height = TH; return c; };
+function cover(ctx, src, sw, sh) { const r = TW / TH; let w = sw, h = sw / r; if (h > sh) { h = sh; w = sh * r; } ctx.drawImage(src, (sw - w) / 2, (sh - h) / 2, w, h, 0, 0, TW, TH); }
+const once = (el, ev, ms = 15000) => new Promise((res, rej) => {
+  const t = setTimeout(() => rej(Error('Hết thời gian đọc file')), ms);
+  el.addEventListener(ev, () => { clearTimeout(t); res(); }, {once: true});
+  el.addEventListener('error', () => { clearTimeout(t); rej(Error('Không đọc được file')); }, {once: true});
+});
+function iconThumb(icon) {
+  const c = mkCanvas(), x = c.getContext('2d'), g = x.createLinearGradient(0, 0, TW, TH);
+  g.addColorStop(0, '#34364a'); g.addColorStop(1, '#222431'); x.fillStyle = g; x.fillRect(0, 0, TW, TH);
+  x.font = '90px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(icon, TW / 2, TH / 2);
+  return {data: c.toDataURL('image/png')};
+}
+async function thumbImage(file) {
+  const bmp = await createImageBitmap(file), c = mkCanvas();
+  cover(c.getContext('2d'), bmp, bmp.width, bmp.height); if (bmp.close) bmp.close();
+  return {data: c.toDataURL('image/jpeg', .82)};
+}
+async function thumbVideo(file) {
+  const url = URL.createObjectURL(file), v = document.createElement('video');
+  v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
+  try {
+    await once(v, 'loadeddata');
+    const dur = v.duration || 0, t = Math.min(1, dur * .1);
+    if (Math.abs(v.currentTime - t) > .01) { v.currentTime = t; await once(v, 'seeked'); }
+    const c = mkCanvas(); cover(c.getContext('2d'), v, v.videoWidth, v.videoHeight);
+    return {data: c.toDataURL('image/jpeg', .82), duration: isFinite(dur) ? dur : 0};
+  } finally { URL.revokeObjectURL(url); }
+}
+async function thumbAudio(file) {
+  const AC = window.AudioContext || window.webkitAudioContext, ctx = new AC();
+  let ab; try { ab = await ctx.decodeAudioData(await file.arrayBuffer()); } finally { if (ctx.close) ctx.close(); }
+  const ch = ab.getChannelData(0), bars = 64, step = Math.max(1, Math.floor(ch.length / bars)), peaks = [];
+  for (let i = 0; i < bars; i++) { let m = 0; for (let j = i * step; j < (i + 1) * step && j < ch.length; j += Math.max(1, step >> 6)) m = Math.max(m, Math.abs(ch[j])); peaks.push(m); }
+  const top = Math.max(...peaks, 1e-6), c = mkCanvas(), x = c.getContext('2d'), g = x.createLinearGradient(0, 0, TW, TH);
+  g.addColorStop(0, '#2b2547'); g.addColorStop(1, '#1b1d29'); x.fillStyle = g; x.fillRect(0, 0, TW, TH);
+  x.fillStyle = '#9a83ff'; const bw = TW / bars;
+  peaks.forEach((p, i) => { const h = Math.max(4, (p / top) * TH * .7); x.fillRect(i * bw + 1, (TH - h) / 2, bw - 2, h); });
+  return {data: c.toDataURL('image/png'), duration: ab.duration};
+}
+let tr = null;
+async function thumbModel(file) {
+  const ext = file.name.split('.').pop().toLowerCase(), obj = await parseModel(ext, await file.arrayBuffer());
+  if (!tr) { tr = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true}); tr.setPixelRatio(1); tr.setSize(TW, TH, false); tr.outputColorSpace = THREE.SRGBColorSpace; }
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0x242633); lights(sc); sc.add(obj);
+  const cam = new THREE.PerspectiveCamera(35, TW / TH, .01, 1000); frame(obj, cam); tr.render(sc, cam);
+  const data = tr.domElement.toDataURL('image/png'); obj.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+  return {data};
+}
+/* ---------------- Tạo lại thumbnail (1 item / hàng loạt) ---------------- */
+const is3D = x => x.kind === 'model' || (x.kind === 'character' && x.ref && x.ref.type === 'base');
+function renderObjThumb(obj, mime) {
+  if (!tr) { tr = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true}); tr.setPixelRatio(1); tr.setSize(TW, TH, false); tr.outputColorSpace = THREE.SRGBColorSpace; }
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0x242633); lights(sc); sc.add(obj);
+  const cam = new THREE.PerspectiveCamera(35, TW / TH, .01, 1000); frame(obj, cam); tr.render(sc, cam);
+  const data = tr.domElement.toDataURL(mime, .9); obj.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+  return data;
+}
+async function loadObjFor(it) {
+  if (it.kind === 'model') return parseModel(it.ext, await getBytes(it));
+  const f = it.ref.file;
+  try { return await M.loadModelUrl(K.GH() ? './characters/' + encodeURIComponent(f) : await K.urlFor('characters/' + f), f); }
+  catch (e) { return M.loadModelUrl(K.repoRaw('characters/' + f), f); }
+}
+function newThumbPath(it) {
+  const tp = thumbPath(it);
+  if (tp && !/^data:/.test(tp)) return tp;
+  return it.kind === 'character' ? 'library/thumbnails/characters/' + K.slug(M.stripExt(it.ref.file)) + '.png' : 'library/thumbnails/assets/' + String(it.id).replace(/[^\w.-]+/g, '-') + '.png';
+}
+/** Ghi thumbnail mới lên GitHub (ghi đè đúng đường dẫn cũ). Trả về đường dẫn; `refs` gom lại những item cần cập nhật chỉ mục. */
+async function putThumb(it, makeData, refs) {
+  const tp = newThumbPath(it), data = makeData(/\.jpe?g$/i.test(tp) ? 'image/jpeg' : 'image/png');
+  await K.ghPutDataUrl(tp, data, 'Regenerate thumbnail ' + it.name);
+  S.fresh.set(it.id, {...(S.fresh.get(it.id) || {}), thumb: data});
+  if (tp !== thumbPath(it)) { it.thumbPath = tp; it.thumbnail = './' + tp; refs.push(it); }
+  return tp;
+}
+/** Chỉ ghi lại chỉ mục khi item trước đó chưa có đường dẫn thumbnail. */
+async function saveThumbRefs(refs) {
+  const mi = refs.filter(x => x.kind === 'model'), ch = refs.filter(x => x.kind === 'character');
+  if (mi.length) {
+    const latest = (await K.readJSON(INDEX, {version: 1, items: []})) || {}, by = new Map(mi.map(x => [x.id, x]));
+    const items = (latest.items || []).map(x => by.has(x.id) ? {...x, thumbPath: by.get(x.id).thumbPath, thumbnail: by.get(x.id).thumbnail} : x);
+    await K.ghPutText(INDEX, JSON.stringify({...latest, version: latest.version || 1, items}, null, 2), 'Update thumbnail paths (' + mi.length + ' item)');
+  }
+  if (ch.length) {
+    const m = (await K.readJSON('library/manifest.json', {version: 1, characters: {}})) || {version: 1, characters: {}}; m.characters = m.characters || {};
+    for (const x of ch) m.characters[x.ref.file] = {...(m.characters[x.ref.file] || {}), thumbnail: x.thumbnail, updatedAt: new Date().toISOString()};
+    await K.ghPutText('library/manifest.json', JSON.stringify(m, null, 2), 'Update character thumbnail paths');
+  }
+}
+async function detailRethumb(it, snap) {
+  if (!K.auth().token) { alert('Cần GitHub token (trang Thư viện → ⚙ Cài đặt).'); return; }
+  if (snap && !viewer) { alert('Mô hình chưa dựng xong, đợi một chút rồi chụp lại.'); return; }
+  const st = $('dStatus'), btns = [...$('dBody').querySelectorAll('button')], refs = [];
+  btns.forEach(b => { b.disabled = true; }); st.classList.remove('hide');
+  try {
+    let make;
+    if (snap) { make = viewer.capture.bind(viewer); }
+    else { say(st, 'Đang dựng mô hình…'); const obj = await loadObjFor(it); make = mime => renderObjThumb(obj, mime); }
+    say(st, 'Đang lưu thumbnail lên GitHub…');
+    await putThumb(it, make, refs); await saveThumbRefs(refs);
+    const t = $('dThumb'), fr = S.fresh.get(it.id); if (t && fr) t.src = fr.thumb;
+    say(st, '✓ Đã cập nhật thumbnail. (GitHub Pages có thể mất vài phút để hiện ảnh mới ở máy khác.)', 'good'); render();
+  } catch (e) { say(st, 'Chưa cập nhật được: ' + e.message, 'bad'); }
+  btns.forEach(b => { b.disabled = false; });
+}
+let rtStop = false, rtBusy = false;
+function rtTargets() {
+  const scope = $('rtScope').value, miss = $('rtMissing').checked;
+  return allItems().filter(x => is3D(x) && (scope === '*' || x.category === scope) && (!miss || !thumbPath(x) || /^data:/.test(thumbPath(x)) || S.broken.has(x.id)));
+}
+function rtRefresh() { if (rtBusy) return; const n = rtTargets().length; $('rtGo').disabled = !n; $('rtGo').textContent = '🔄 Bắt đầu (' + n + ' item)'; }
+$('rtOpen').onclick = () => {
+  const cats = [...new Set(allItems().filter(is3D).map(x => x.category))].map(id => ({id, n: allItems().filter(x => is3D(x) && x.category === id).length, c: catOf(id)}));
+  $('rtScope').innerHTML = '<option value="*">Toàn bộ item 3D (' + allItems().filter(is3D).length + ')</option>' + cats.map(o => '<option value="' + esc(o.id) + '">' + esc((o.c ? o.c.icon + ' ' + o.c.label : o.id) + ' (' + o.n + ')') + '</option>').join('');
+  if (S.cat && cats.some(o => o.id === S.cat)) $('rtScope').value = S.cat;
+  $('rtList').innerHTML = ''; say($('rtStatus'), 'Chưa chạy.'); rtRefresh(); $('rtModal').classList.add('open');
+};
+$('rtScope').onchange = $('rtMissing').onchange = rtRefresh;
+$('rtStop').onclick = () => { rtStop = true; $('rtStop').disabled = true; };
+$('rtGo').onclick = async () => {
+  if (!K.auth().token) { say($('rtStatus'), 'Chưa có GitHub token. Nhập ở trang Thư viện → ⚙ Cài đặt.', 'bad'); return; }
+  const list = rtTargets(); if (!list.length) return;
+  if (!confirm('Tạo lại thumbnail cho ' + list.length + ' item và ghi đè ảnh cũ trên GitHub?')) return;
+  rtBusy = true; rtStop = false;
+  ['rtGo', 'rtClose', 'rtX', 'rtScope', 'rtMissing'].forEach(i => { $(i).disabled = true; }); $('rtStop').classList.remove('hide'); $('rtStop').disabled = false;
+  $('rtList').innerHTML = ''; const refs = [], rows = list.map(x => { const d = document.createElement('div'); d.innerHTML = '<span>' + esc(x.name) + '</span><span>Đang chờ…</span>'; $('rtList').appendChild(d); return d.lastChild; });
+  let ok = 0, fail = 0, done = 0, idxErr = '';
+  for (let i = 0; i < list.length; i++) {
+    if (rtStop) { for (let j = i; j < list.length; j++) rows[j].textContent = 'Đã dừng'; break; }
+    const it = list[i]; say($('rtStatus'), 'Đang xử lý ' + (i + 1) + '/' + list.length + ': ' + it.name);
+    try { rows[i].textContent = 'Đang dựng…'; const obj = await loadObjFor(it); rows[i].textContent = 'Đang lưu…'; await putThumb(it, mime => renderObjThumb(obj, mime), refs); rows[i].textContent = '✓ Xong'; ok++; }
+    catch (e) { rows[i].textContent = '✗ ' + e.message; fail++; }
+    done++; if (done % 6 === 0) render();
+  }
+  try { if (refs.length) { say($('rtStatus'), 'Đang cập nhật chỉ mục…'); await saveThumbRefs(refs); } }
+  catch (e) { idxErr = e.message; }
+  rtBusy = false; ['rtGo', 'rtClose', 'rtX', 'rtScope', 'rtMissing'].forEach(i => { $(i).disabled = false; }); $('rtStop').classList.add('hide'); render(); rtRefresh();
+  say($('rtStatus'), (rtStop ? 'Đã dừng: ' : 'Hoàn tất: ') + ok + ' thành công' + (fail ? ', ' + fail + ' lỗi (xem danh sách)' : '') + '.' + (idxErr ? ' Ảnh đã ghi nhưng chưa cập nhật được chỉ mục: ' + idxErr : ''), fail || idxErr ? 'bad' : 'good');
+};
+async function makeThumb(c, file) {
+  try { return await ({image: thumbImage, video: thumbVideo, audio: thumbAudio, model: thumbModel, character: thumbModel}[c.kind])(file); }
+  catch (e) { console.warn('Thumbnail dự phòng:', e); return iconThumb(c.icon); }
+}
+
+/* ---------------- Thêm item + đồng bộ GitHub ---------------- */
+function fillUpCat() {
+  const opt = c => '<option value="' + c.id + '">' + c.icon + ' ' + esc(c.label) + '</option>';
+  $('upCat').innerHTML = '<optgroup label="Nhân vật gốc (lưu vào thư mục characters/)">' + opt(CHAR_CAT) + '</optgroup><optgroup label="Nền &amp; âm thanh">' + MEDIA.map(opt).join('') + '</optgroup><optgroup label="Bối cảnh 3D (mô hình ' + M.listText(M.ITEM_EXTS, ' ') + ')">' + ENV.map(opt).join('') + '</optgroup><optgroup label="Trang phục &amp; phụ kiện (mô hình ' + M.listText(M.ITEM_EXTS, ' ') + ')">' + WEAR.map(opt).join('') + '</optgroup>';
+}
+const isCharCat = () => catOf($('upCat').value).kind === 'character';
+const syncNameRow = () => {
+  const n = $('upFile').files.length, ch = isCharCat();
+  $('nameRow').classList.toggle('hide', n > 1);   // nhiều file → tên lấy theo từng file
+  $('nameLbl').textContent = ch ? 'Tên nhân vật (để trống = lấy theo tên file gốc)' : 'Tên hiển thị (để trống = lấy theo tên file)';
+  $('splitRow').classList.toggle('hide', !ch);
+};
+const upHint = () => isCharCat() ? 'Nhân vật: chọn file ' + M.listText(M.CHAR_EXTS, ' ') + ' — sẽ được tách theo từng mesh vào characters/<tên>/ (xương lưu trong json) và hiện ở “Nhân vật gốc” bên trang Custom.' : 'Chọn danh mục và file rồi bấm tải lên.';
+$('upCat').onchange = () => { $('upFile').accept = catOf($('upCat').value).accept; $('upFile').value = ''; syncNameRow(); if (K.auth().token) say($('upStatus'), upHint()); };
+$('upFile').onchange = syncNameRow;
+$('addBtn').onclick = () => {
+  $('upCat').value = (S.cat === SCENE_CAT.id ? 'env-scene' : S.cat) || 'bgimage'; $('upFile').accept = catOf($('upCat').value).accept; $('upFile').value = ''; $('upName').value = ''; $('upList').innerHTML = '';
+  syncNameRow(); say($('upStatus'), K.auth().token ? upHint() : 'Chưa có GitHub token — nhập ở Thư viện → ⚙ Cài đặt (index.html) trước khi tải lên.', K.auth().token ? '' : 'bad');
+  $('upModal').classList.add('open');
+};
+/** Nhân vật gốc: tách theo mesh (mặc định) hoặc đưa nguyên file model vào characters/ (+ thumbnail). */
+const PART_MAX = 45 * 1048576;   // GitHub Contents API từ chối file quá lớn → mỗi mesh phải nhỏ hơn mức này
+async function addCharacter(f, st, customName) {
+  const ext = M.extOf(f.name), want = ($('upSplit').checked);
+  const fname0 = f.name.replace(/[\\/:*?"<>|#%]+/g, '_').replace(/\s+/g, '_'), base0 = fname0.replace(/\.[^.]+$/, '');
+  if (want) return addCharacterPack(f, st, customName || base0, ext);
+  const fname = fname0, base = base0;
+  if (S.chars.some(x => x.ref && x.ref.type === 'base' && x.ref.file.toLowerCase() === fname.toLowerCase())) throw Error('đã có “' + fname + '” trong characters/ — hãy đổi tên file');
+  if (ext === 'gltf') await M.parseModel(ext, await f.arrayBuffer());   // .gltf phải đọc được khi đứng một mình, nếu không sẽ báo lỗi trước khi tải lên
+  st('Đang tạo thumbnail…');
+  const th = await makeThumb(CHAR_CAT, f), path = 'characters/' + fname, tp = 'library/thumbnails/characters/' + K.slug(base) + (th.data.startsWith('data:image/jpeg') ? '.jpg' : '.png');
+  st('Đang tải lên characters/ trên GitHub…');
+  await K.ghPutBytes(path, new Uint8Array(await f.arrayBuffer()), 'Add character ' + fname);
+  st('Đang lưu thumbnail…');
+  await K.ghPutDataUrl(tp, th.data, 'Add character thumbnail ' + fname);
+  const createdAt = new Date().toISOString(), id = 'char:' + fname;
+  S.pendingChars.push({file: fname, tp, createdAt});
+  S.newChars = S.newChars.filter(x => x.id !== id);
+  S.newChars.push({id, name: base, category: CHAR_CAT.id, kind: 'character', ext, size: f.size, thumbPath: tp, createdAt, ref: {type: 'base', file: fname}});
+  S.fresh.set(id, {thumb: th.data});
+  st('✓ Đã vào ' + path);
+}
+/** Tách model thành gói: characters/<tên>.character.json + characters/<tên>/<mesh>.glb */
+async function addCharacterPack(f, st, rawName, ext) {
+  const nm = P.packSlug(rawName), manifestName = nm + '.character.json', mpath = 'characters/' + manifestName;
+  if (S.chars.some(x => x.ref && x.ref.type === 'base' && x.ref.file.toLowerCase() === manifestName.toLowerCase())) throw Error('đã có nhân vật “' + nm + '” — hãy đặt tên khác');
+  st('Đang đọc model…');
+  const obj = await M.parseModel(ext, await f.arrayBuffer());
+  st('Đang tạo thumbnail…');
+  const th = await makeThumb(CHAR_CAT, f), tp = 'library/thumbnails/characters/' + K.slug(nm) + (th.data.startsWith('data:image/jpeg') ? '.jpg' : '.png');
+  const pack = await P.splitCharacter(obj, {name: nm, source: f.name, onProgress: st});
+  const big = pack.manifest.meshes.find(m => m.size > PART_MAX);
+  if (big) throw Error('mesh “' + big.name + '” nặng ' + fmtSize(big.size) + ' (> ' + fmtSize(PART_MAX) + ') — hãy giảm texture/polygon của mesh này rồi tải lại');
+  let n = 0;
+  for (const file of pack.files) {
+    st('Đang tải ' + (++n) + '/' + pack.files.length + ': ' + file.path.split('/').pop());
+    await K.ghPutBytes('characters/' + file.path, file.bytes, 'Add character part ' + file.path);
+  }
+  st('Đang lưu xương & danh sách mesh…');
+  await K.ghPutText(mpath, JSON.stringify(pack.manifest, null, 1), 'Add character ' + manifestName);
+  st('Đang lưu thumbnail…');
+  await K.ghPutDataUrl(tp, th.data, 'Add character thumbnail ' + manifestName);
+  const createdAt = new Date().toISOString(), id = 'char:' + manifestName, total = pack.manifest.meshes.reduce((a, m) => a + m.size, 0);
+  S.pendingChars.push({file: manifestName, tp, createdAt});
+  S.newChars = S.newChars.filter(x => x.id !== id);
+  S.newChars.push({id, name: nm, category: CHAR_CAT.id, kind: 'character', ext: 'pack', size: total, thumbPath: tp, createdAt, ref: {type: 'base', file: manifestName, meshes: pack.manifest.meshes.length}});
+  S.fresh.set(id, {thumb: th.data});
+  obj.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+  st('✓ Đã tách ' + pack.manifest.meshes.length + ' mesh, ' + pack.manifest.bones.length + ' xương → characters/' + pack.folder + '/');
+}
+async function flushCharManifest() {
+  if (!S.pendingChars.length) return;
+  const m = (await K.readJSON('library/manifest.json', {})) || {}, n = S.pendingChars.length;
+  m.characters = m.characters || {};
+  for (const x of S.pendingChars) m.characters[x.file] = {...(m.characters[x.file] || {}), thumbnail: './' + x.tp, updatedAt: x.createdAt};
+  await K.ghPutText('library/manifest.json', JSON.stringify(m, null, 2), 'Update character manifest (' + n + ')');
+  S.pendingChars = [];
+}
+async function flushIndex() {
+  if (!S.pending.length) return;
+  const latest = (await K.readJSON(INDEX, {version: 1, items: []})) || {}, ids = new Set(S.pending.map(x => x.id));
+  const items = [...S.pending, ...(latest.items || []).filter(x => !ids.has(x.id))];
+  await K.ghPutText(INDEX, JSON.stringify({version: 1, items}, null, 2), 'Update library index (' + S.pending.length + ' item)');
+  S.items = items; S.pending = []; render();
+}
+$('upGo').onclick = async () => {
+  if (!K.auth().token) { say($('upStatus'), 'Chưa có GitHub token. Nhập ở trang Thư viện → ⚙ Cài đặt.', 'bad'); return; }
+  const c = catOf($('upCat').value), files = [...$('upFile').files];
+  if (!files.length && !S.pending.length && !S.pendingChars.length) { say($('upStatus'), 'Hãy chọn ít nhất một file.', 'bad'); return; }
+  $('upGo').disabled = true; $('upList').innerHTML = '';
+  const rows = files.map(f => { const d = document.createElement('div'); d.innerHTML = '<span>' + esc(f.name) + '</span><span>Đang chờ…</span>'; $('upList').appendChild(d); return d.lastChild; });
+  let ok = 0;
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i], st = t => { rows[i].textContent = t; };
+    try {
+      const ext = (f.name.split('.').pop() || '').toLowerCase();
+      if (c.kind === 'model' && !M.ITEM_EXTS.includes(ext)) throw Error('chỉ nhận ' + M.listText(M.ITEM_EXTS, ' '));
+      if (c.kind === 'character' && !M.CHAR_EXTS.includes(ext)) throw Error('nhân vật chỉ nhận ' + M.listText(M.CHAR_EXTS, ' '));
+      if (c.kind === 'character') { if (f.size > 400 * 1048576 || (!$('upSplit').checked && f.size > MAX_BYTES)) throw Error('file quá lớn (' + fmtSize(f.size) + (!$('upSplit').checked ? ' — hãy bật “Tách theo từng mesh”' : '') + ')'); await addCharacter(f, st, files.length === 1 ? $('upName').value.trim() : ''); ok++; continue; }
+      if (f.size > MAX_BYTES) throw Error('file quá lớn (> 90 MB)');
+      st('Đang tạo thumbnail…');
+      const th = await makeThumb(c, f);
+      const base = f.name.replace(/\.[^.]+$/, ''), name = (files.length === 1 && $('upName').value.trim()) || base.replace(/[_-]+/g, ' ').trim() || 'Item';
+      const id = K.slug(base) + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      const path = 'library/assets/' + c.id + '/' + id + '.' + ext, tp = 'library/thumbnails/assets/' + id + '.' + (th.data.startsWith('data:image/jpeg') ? 'jpg' : 'png');
+      st('Đang tải file lên GitHub…');
+      await K.ghPutBytes(path, new Uint8Array(await f.arrayBuffer()), 'Add library item ' + name);
+      st('Đang lưu thumbnail…');
+      await K.ghPutDataUrl(tp, th.data, 'Add library thumbnail ' + name);
+      S.pending.push({id, name, category: c.id, kind: c.kind, ext, size: f.size, path, thumbPath: tp, thumbnail: './' + tp, ...(th.duration ? {duration: +th.duration.toFixed(2)} : {}), createdAt: new Date().toISOString()});
+      S.fresh.set(id, {thumb: th.data, blob: URL.createObjectURL(f)});
+      st('✓ Đã tải lên'); ok++;
+    } catch (e) { st('✗ ' + e.message); }
+  }
+  try {
+    say($('upStatus'), 'Đang cập nhật danh mục trên GitHub…');
+    const n = S.pending.length, nc = S.pendingChars.length; await flushIndex();
+    let note = '';
+    if (nc) {
+      try { await flushCharManifest(); } catch (e) { note = ' (chưa ghi được thumbnail vào library/manifest.json: ' + e.message + ')'; }
+      S.chars = S.chars.filter(x => !S.newChars.some(y => y.id === x.id)).concat(S.newChars);
+      await loadChars();
+    }
+    const total = n + nc;
+    say($('upStatus'), total ? (nc ? 'Đã thêm ' + nc + ' nhân vật vào thư mục characters/ trên GitHub — trang Custom sẽ thấy trong “Nhân vật gốc”.' : 'Đã đồng bộ ' + n + ' item. Trang Custom sẽ tự thấy các item trang phục trong danh mục tương ứng.') + note : 'Không có item nào được tải lên.', total ? 'good' : 'bad');
+    if (total) { S.cat = c.id; S.page = 1; render(); }
+  } catch (e) { say($('upStatus'), 'File đã lên GitHub nhưng chưa cập nhật được danh mục: ' + e.message + ' — bấm “Tải lên” lần nữa để thử lại.', 'bad'); }
+  $('upGo').disabled = false;
+};
+
+/* ---------------- Nhân vật (model gốc + Custom) ---------------- */
+async function loadChars() {
+  try {
+    const [m, ci, models] = await Promise.all([K.readJSON('library/manifest.json', {characters: {}}), K.readJSON('characters/custom/index.json', {characters: []}), K.listModels().catch(() => [])]);
+    const mc = (m && m.characters) || {}, names = models.length ? models : Object.keys(mc), out = [];
+    for (const n of names) { const e = mc[n] || {}; out.push({id: 'char:' + n, name: e.displayName || M.stripExt(n), category: CHAR_CAT.id, kind: 'character', ext: M.isPackFile(n) ? 'pack' : (M.extOf(n) || 'fbx'), size: 0, thumbPath: String(e.thumbnail || '').replace(/^\.\//, ''), createdAt: e.updatedAt || '', ref: {type: 'base', file: n}}); }
+    for (const c of (ci && ci.characters) || []) out.push({id: 'char:custom:' + c.id, name: c.name, category: CHAR_CAT.id, kind: 'character', ext: 'custom', size: 0, thumbPath: String(c.thumbnail || '').replace(/^\.\//, ''), createdAt: c.updatedAt || '', ref: {type: 'custom', id: c.id, base: c.base, items: c.items || 0}});
+    for (const x of S.newChars) if (!out.some(o => o.id === x.id)) out.unshift(x);
+    S.chars = out; render();
+  } catch (e) { console.warn('Không nạp được danh sách nhân vật:', e); }
+}
+
+/* ---------------- Nhờ AI tạo ảnh (js/ai-image-kit.js) ---------------- */
+const A = {type: 'pano', lang: 'en', src: null, res: null,
+  f: {style: '', purpose: 'scene', desc: '', aspect: '16:9', stage: true, bg: '', place: 'indoor', scene: '', front: '', right: '', back: '', left: '', cam: 1.5, stageW: 4, stageD: 2, clear: 5, atlas: 1, ebg: '', extra: ''}};
+const inp = (n, ph, type = 'text', x = '') => '<input data-f="' + n + '" type="' + type + '" value="' + esc(A.f[n]) + '" placeholder="' + esc(ph || '') + '" ' + x + '>';
+const tarea = (n, rows, ph) => '<textarea data-f="' + n + '" rows="' + rows + '" placeholder="' + esc(ph || '') + '">' + esc(A.f[n]) + '</textarea>';
+const sel = (n, opts) => '<select data-f="' + n + '">' + opts.map(o => '<option value="' + esc(o[0]) + '"' + (String(A.f[n]) === String(o[0]) ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select>';
+const chk = (n, label) => '<label class="chk"><input type="checkbox" data-f="' + n + '"' + (A.f[n] ? ' checked' : '') + '> ' + label + '</label>';
+const lab = (t, h) => '<label style="margin-top:12px">' + t + '</label>' + h;
+const canvasBlob = (c, type, q) => new Promise(r => c.toBlob(r, type, q));
+const styleField = () => lab('Phong cách (để trống = mặc định)', inp('style', AI.DEFAULTS.style[A.lang]));
+
+function aiForm() {
+  const f = A.f; let h = '';
+  if (A.type === 'normal') {
+    h = lab('Loại ảnh', sel('purpose', [['scene', 'Cảnh nền 2D (đặt nhân vật lên trên)'], ['object', 'Đồ vật rời, nền trơn (để xóa nền)']])) +
+      lab(f.purpose === 'object' ? 'Đồ vật' : 'Mô tả cảnh', tarea('desc', 3, f.purpose === 'object' ? 'VD: cái ba lô học sinh màu xanh' : 'VD: sân trường buổi sáng, có cây phượng và ghế đá')) +
+      lab('Tỉ lệ khung', sel('aspect', AI.ASPECTS)) + (f.purpose === 'object' ? lab('Màu nền trơn', inp('bg', 'VD: white / #00ff00')) : chk('stage', 'Chừa khu sàn phẳng cho nhân vật đứng + mốc tỉ lệ người')) + styleField();
+  } else if (A.type === 'pano') {
+    h = lab('Địa điểm', sel('place', [['indoor', 'Trong nhà (có trần)'], ['outdoor', 'Ngoài trời (có bầu trời)']])) +
+      lab('Mô tả cảnh', tarea('scene', 3, 'VD: lớp học có cửa sổ lớn, bảng đen, bàn ghế xếp sát tường')) +
+      lab('Mỗi hướng 1–3 vật (tùy chọn)', '<div class="nums" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + inp('front', 'Trước (giữa ảnh, ở xa)') + inp('right', 'Bên phải') + inp('back', 'Phía sau (hai mép ảnh)') + inp('left', 'Bên trái') + '</div>') +
+      lab('Số đo (m)', '<div class="nums">' + ['cam:Cao máy', 'stageW:Rộng khu đứng', 'stageD:Cách máy', 'clear:Chừa quanh'].map(s => { const [n, t] = s.split(':'); return '<div><label style="font-size:11px">' + t + '</label>' + inp(n, '', 'number', 'step="0.1" min="0.5"') + '</div>'; }).join('') + '</div>') + styleField();
+  } else {
+    h = lab('Atlas', sel('atlas', AI.ATLAS_TITLES.map((t, i) => [i + 1, 'Atlas 0' + (i + 1) + ' — ' + t[0] + ' (biểu cảm ' + (i * 9 + 1) + '–' + (i * 9 + 9) + ')']))) +
+      lab('Màu nền = màu da (hex, tùy chọn)', '<div class="row" style="margin:0"><input type="color" id="aiPick" value="' + (/^#[0-9a-f]{6}$/i.test(f.ebg) ? f.ebg : '#f5d0b5') + '" style="width:56px;padding:2px;height:40px">' + inp('ebg', 'VD: #f5d0b5 — để trống = lấy theo ảnh gốc').replace('<input', '<input style="flex:1;width:auto"') + '</div>') +
+      lab('Ghi chú thêm (tùy chọn)', tarea('extra', 2, 'VD: mắt to, mi dài, má hồng nhạt'));
+  }
+  $('aiForm').innerHTML = h;
+}
+function aiOpts() {
+  const f = A.f, o = {lang: A.lang, style: f.style};
+  if (A.type === 'normal') Object.assign(o, {purpose: f.purpose, desc: f.desc, aspect: f.aspect, stage: f.stage, bg: f.bg});
+  else if (A.type === 'pano') Object.assign(o, {place: f.place, scene: f.scene, front: f.front, right: f.right, back: f.back, left: f.left, cam: f.cam, stageW: f.stageW, stageD: f.stageD, clear: f.clear});
+  else Object.assign(o, {atlas: f.atlas, bg: f.ebg, extra: f.extra});
+  return o;
+}
+function aiRefresh() {
+  $('aiPrompt').value = AI.build(A.type, aiOpts());
+  const n = +A.f.atlas;
+  $('aiAttach').innerHTML = '<b>Đính kèm khi gửi:</b> ' + ({normal: 'không cần ảnh (có thể đính kèm ảnh tham khảo phong cách nếu muốn).', pano: 'không cần ảnh. Chọn tỉ lệ khung <b>rộng nhất</b> có thể (2:1 hoặc 21:9) và độ phân giải cao nhất.',
+    expr: 'ảnh khuôn mặt gốc của nhân vật' + (n > 1 ? ' <b>+ Atlas 01 đã ưng ý</b> (để giữ y nguyên tọa độ). Chọn khung <b>vuông 1:1</b>.' : '. Chọn khung <b>vuông 1:1</b>. Làm Atlas 01 trước, rồi tới 02–04.')})[A.type];
+  $('aiNotes').innerHTML = '<summary>💡 Vì sao prompt viết như vậy</summary><ul style="margin:6px 0 0;padding-left:18px">' + AI.NOTES[A.type].map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>';
+}
+function aiSeg() {
+  $('aiTypes').innerHTML = AI.TYPES.map(t => '<button data-type="' + t.id + '" class="' + (A.type === t.id ? 'on' : '') + '">' + t.icon + ' ' + esc(t.label) + '</button>').join('');
+  $('aiLang').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.lang === A.lang));
+}
+function openAI(type) {
+  if (AI.TYPES.some(t => t.id === type)) A.type = type;
+  aiSeg(); aiForm(); aiRefresh(); aiStep3(); $('aiModal').classList.add('open');
+}
+$('aiTypes').onclick = e => { const b = e.target.closest('[data-type]'); if (!b || b.dataset.type === A.type) return; A.type = b.dataset.type; A.src = A.res = null; aiSeg(); aiForm(); aiRefresh(); aiStep3(); };
+$('aiLang').onclick = e => { const b = e.target.closest('[data-lang]'); if (!b) return; A.lang = b.dataset.lang; aiSeg(); aiForm(); aiRefresh(); };
+const aiField = e => {
+  const el = e.target.closest('[data-f]'); if (!el) return;
+  const n = el.dataset.f; A.f[n] = el.type === 'checkbox' ? el.checked : el.value;
+  if (e.type === 'change' && (n === 'purpose' || n === 'ebg')) { aiForm(); }
+  if (n === 'ebg') { const p = $('aiPick'); if (p && /^#[0-9a-f]{6}$/i.test(el.value)) p.value = el.value; }
+  aiRefresh(); if (A.type === 'pano' && A.res && ['cam', 'stageW', 'stageD'].includes(n)) paintPano();
+};
+$('aiForm').addEventListener('input', e => { if (e.target.id === 'aiPick') { A.f.ebg = e.target.value; const t = $('aiForm').querySelector('[data-f=ebg]'); if (t) t.value = e.target.value; aiRefresh(); return; } aiField(e); });
+$('aiForm').addEventListener('change', e => { if (e.target.id !== 'aiPick') aiField(e); });
+$('aiCopy').onclick = async () => {
+  const t = $('aiPrompt').value; let ok = false;
+  try { await navigator.clipboard.writeText(t); ok = true; } catch { $('aiPrompt').select(); try { ok = document.execCommand('copy'); } catch { } }
+  $('aiCopy').textContent = ok ? '✓ Đã sao chép (' + t.length.toLocaleString('vi-VN') + ' ký tự)' : 'Chọn hết ô prompt rồi copy thủ công';
+  setTimeout(() => { $('aiCopy').textContent = '📋 Sao chép prompt'; }, 2500);
+};
+$('aiTxt').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([$('aiPrompt').value], {type: 'text/plain;charset=utf-8'})); a.download = 'prompt-' + A.type + (A.type === 'expr' ? '-atlas' + A.f.atlas : '') + '.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+
+/* Bước ③: nhận ảnh, kiểm tra, đưa vào kho */
+function aiStep3() {
+  const lbl = {normal: 'Chọn ảnh AI vừa tạo', pano: 'Chọn ảnh 360° AI vừa tạo (PNG / JPG / WebP)', expr: 'Chọn ảnh atlas biểu cảm AI vừa tạo'}[A.type];
+  $('aiStep3').innerHTML = '<div class="row" style="margin-top:0"><div class="f"><label>' + lbl + '</label><input type="file" id="aiFile" accept="image/*"></div></div><div id="aiRes"></div>';
+  $('aiFile').onchange = e => aiLoad(e.target.files[0]);
+}
+async function aiLoad(file) {
+  if (!file) return;
+  $('aiRes').innerHTML = '<div class="status">Đang đọc ảnh…</div>';
+  try {
+    const bmp = await createImageBitmap(file), c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0); if (bmp.close) bmp.close();
+    A.src = {canvas: c, file, name: file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim() || 'Ảnh AI'}; A.res = null; aiResult();
+  } catch (e) { $('aiRes').innerHTML = '<div class="status bad">Không đọc được ảnh: ' + esc(e.message) + '</div>'; }
+}
+function paintPrev(c) {
+  const p = $('aiPrev'), k = Math.min(1, 1500 / c.width); p.width = Math.round(c.width * k); p.height = Math.round(c.height * k);
+  const x = p.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, p.width, p.height); return p;
+}
+function aiResult() {
+  const s = A.src, c = s.canvas, r = c.width / c.height, ratioTxt = r.toFixed(2) + ':1';
+  const nameRow = (n, def) => '<div class="row"><div class="f"><label>Tên hiển thị</label><input id="aiName" maxlength="80" value="' + esc(def) + '"></div></div>';
+  const upRow = (extra = '') => '<div class="row" style="justify-content:flex-end">' + extra + '<button class="primary" id="aiUp">☁ Tải lên Ảnh nền (GitHub)</button></div><div class="status" id="aiUpStatus">Ảnh được lưu vào mục “Ảnh nền” của kho và hiện trong Studio.</div>';
+  if (A.type === 'normal') {
+    $('aiRes').innerHTML = '<div class="status" id="aiInfo">' + c.width + '×' + c.height + ' (' + ratioTxt + ')</div><canvas id="aiPrev" class="aiprev"></canvas>' + nameRow(0, s.name) + upRow();
+    paintPrev(c); $('aiUp').onclick = () => aiUpload(s.file, '', {});
+  } else if (A.type === 'pano') {
+    const auto = Math.abs(r - 2) < 0.01 ? 'none' : 'stretch';
+    $('aiRes').innerHTML = '<div class="row" style="margin-top:0;align-items:flex-end"><div class="f"><label>Đưa về tỉ lệ 2:1</label><select id="aiFit"><option value="none">Giữ nguyên (đã 2:1)</option><option value="stretch">Kéo giãn ngang (giữ trọn nội dung)</option><option value="crop">Cắt bớt trên / dưới</option></select></div>' +
+      '<div class="f"><label>Làm mượt mép nối trái–phải (% bề ngang, 0 = tắt)</label><input id="aiBlend" type="number" min="0" max="20" step="1" value="8"></div>' +
+      '<label class="chk" style="margin-bottom:10px"><input type="checkbox" id="aiPoles" checked> Làm phẳng đỉnh / đáy</label><button class="primary" id="aiRun">⚙ Chuẩn hóa</button></div>' +
+      '<div class="row"><label class="chk" style="margin:0"><input type="checkbox" id="aiSeam"> Xem chỗ nối (dịch nửa vòng, vạch trắng = đường nối)</label><label class="chk" style="margin:0"><input type="checkbox" id="aiStage" checked> Khung vùng nhân vật đứng (đỏ) — phải trống trơn</label></div>' +
+      '<div class="status" id="aiInfo"></div><canvas id="aiPrev" class="aiprev"></canvas>' + nameRow(0, s.name + ' (360°)') +
+      upRow('<button id="aiDl">⬇ Tải ảnh đã chuẩn hóa</button>');
+    $('aiFit').value = auto; $('aiRun').onclick = aiProcess; $('aiSeam').onchange = $('aiStage').onchange = paintPano;
+    $('aiDl').onclick = async () => { if (!A.res) return; const b = await canvasBlob(A.res.canvas, 'image/png'), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = K.slug($('aiName').value || s.name) + '-360.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+    $('aiUp').onclick = () => { if (!A.res) return; aiUpload(A.res.canvas, '360', {tag: '360'}); };
+    aiProcess();
+  } else {
+    $('aiRes').innerHTML = '<div class="status ' + (Math.abs(r - 1) > 0.06 ? 'bad' : 'good') + '" id="aiInfo">' + c.width + '×' + c.height + ' (' + ratioTxt + ') — ' + (Math.abs(r - 1) > 0.06 ? '⚠ không vuông: lưới 3 × 3 sẽ lệch ô. Hãy yêu cầu AI tạo lại khung 1:1 hoặc cắt vuông trước khi nhập.' : '✓ vuông, hợp lưới 3 × 3.') + '</div>' +
+      '<label class="chk"><input type="checkbox" id="aiGrid" checked> Phủ lưới 3 × 3 để kiểm tra: mỗi khuôn mặt phải nằm gọn trong ô, không chạm vạch</label><canvas id="aiPrev" class="aiprev"></canvas>' +
+      '<div class="row" style="justify-content:flex-end"><a href="./skins.html"><button class="primary" type="button">🎨 Mở Skin &amp; biểu cảm để nhập ảnh này →</button></a></div>' +
+      '<div class="status">Ở trang Skin &amp; biểu cảm: chọn skin → “Nhập ảnh gộp” → chọn lại file này (lưới 3 × 3, tên biểu cảm tự điền theo bộ 36). Các Atlas cùng cỡ dùng chung phép căn nên chỉ căn một lần.</div>';
+    const draw = () => { paintPrev(c); if ($('aiGrid').checked) AI.drawGrid($('aiPrev')); }; $('aiGrid').onchange = draw; draw();
+  }
+}
+function aiProcess() {
+  const s = A.src; if (!s) return;
+  const fit = $('aiFit').value, b = Math.max(0, Math.min(20, +$('aiBlend').value || 0)) / 100;
+  A.res = AI.process360(s.canvas, {fit: fit === 'none' ? false : fit, blend: b, poles: $('aiPoles').checked ? 0.04 : 0});
+  const r = A.res, W = r.canvas.width, H = r.canvas.height, v = {ok: '✓ liền mạch', warn: '⚠ hơi lệch', bad: '✗ lộ đường nối'};
+  const bad = r.ratio < 1.5 || r.ratio > 2.6, cls = r.after.verdict === 'ok' && !bad ? 'good' : r.after.verdict === 'bad' ? 'bad' : '';
+  $('aiInfo').className = 'status ' + cls;
+  $('aiInfo').textContent = 'Gốc ' + s.canvas.width + '×' + s.canvas.height + ' (' + r.ratio.toFixed(2) + ':1) → ' + W + '×' + H + '. Mép nối: ' + r.before.ratio.toFixed(1) + '× → ' + r.after.ratio.toFixed(1) + '× (' + v[r.after.verdict] + '; 1× = như hai cột liền kề).' +
+    (bad ? ' ⚠ Ảnh gốc không giống toàn cảnh (tỉ lệ ' + r.ratio.toFixed(2) + ':1) nên kéo về 2:1 sẽ méo — nên yêu cầu AI tạo khung 2:1 / 21:9.' : '') +
+    (r.after.verdict !== 'ok' ? ' Nếu vật thể bị cắt đôi ở mép thì làm mượt không cứu được: hãy tạo lại.' : '');
+  paintPano();
+}
+function paintPano() {
+  if (!A.res) return;
+  const seam = $('aiSeam').checked, c = seam ? AI.rollHalf(A.res.canvas) : A.res.canvas, p = paintPrev(c), x = p.getContext('2d');
+  if (seam) { x.save(); x.strokeStyle = '#fff'; x.setLineDash([8, 6]); x.lineWidth = 2; x.beginPath(); x.moveTo(p.width / 2, 0); x.lineTo(p.width / 2, p.height); x.stroke(); x.restore(); }
+  else if ($('aiStage').checked) AI.drawStage(p, +A.f.cam || AI.DEFAULTS.cam, +A.f.stageW || AI.DEFAULTS.stageW, +A.f.stageD || AI.DEFAULTS.stageD);
+}
+/** Đưa một File / canvas vào danh mục “Ảnh nền” của kho (cùng cách với nút Thêm item). */
+async function addMediaItem(file, c, name, extra) {
+  const ext = (file.name.split('.').pop() || 'png').toLowerCase(), th = await makeThumb(c, file), base = file.name.replace(/\.[^.]+$/, '');
+  const id = K.slug(base) + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  const path = 'library/assets/' + c.id + '/' + id + '.' + ext, tp = 'library/thumbnails/assets/' + id + '.' + (th.data.startsWith('data:image/jpeg') ? 'jpg' : 'png');
+  await K.ghPutBytes(path, new Uint8Array(await file.arrayBuffer()), 'Add library item ' + name);
+  await K.ghPutDataUrl(tp, th.data, 'Add library thumbnail ' + name);
+  S.pending.push({id, name, category: c.id, kind: c.kind, ext, size: file.size, path, thumbPath: tp, thumbnail: './' + tp, ...extra, createdAt: new Date().toISOString()});
+  S.fresh.set(id, {thumb: th.data, blob: URL.createObjectURL(file)});
+  await flushIndex();
+}
+async function aiUpload(src, tag, extra) {
+  const st = $('aiUpStatus'), btn = $('aiUp');
+  if (!K.auth().token) { say(st, 'Chưa có GitHub token — nhập ở Thư viện → ⚙ Cài đặt (index.html) trước khi tải lên.', 'bad'); return; }
+  btn.disabled = true;
+  try {
+    let file = src;
+    const name = ($('aiName').value.trim() || 'Ảnh AI').slice(0, 80);
+    if (!(src instanceof File)) {
+      say(st, 'Đang mã hóa ảnh…');
+      let blob = await canvasBlob(src, 'image/png'), ext = 'png';
+      if (blob.size > 40 * 1048576) { blob = await canvasBlob(src, 'image/jpeg', .93); ext = 'jpg'; }
+      file = new File([blob], K.slug(name) + '.' + ext, {type: blob.type});
+    }
+    if (file.size > MAX_BYTES) throw Error('ảnh quá lớn (' + fmtSize(file.size) + ' > 90 MB)');
+    say(st, 'Đang tải lên GitHub (' + fmtSize(file.size) + ')…');
+    await addMediaItem(file, catOf('bgimage'), name, extra);
+    S.cat = 'bgimage'; S.page = 1; render();
+    say(st, '✓ Đã vào “Ảnh nền”. ' + (tag === '360' ? 'Trong Studio: Nền → 🌐 Ảnh 360° → Thư viện GitHub; đặt “độ cao máy chụp” = ' + (+A.f.cam || 1.5) + ' để gắn sàn ảnh vào sàn nhân vật.' : 'Trong Studio: Nền → Ảnh → Thư viện GitHub.'), 'good');
+  } catch (e) { say(st, 'Chưa tải lên được: ' + e.message, 'bad'); }
+  btn.disabled = false;
+}
+if (new URLSearchParams(location.search).get('ai')) setTimeout(() => openAI(new URLSearchParams(location.search).get('ai')), 0);
+
+/* ---------------- Xóa hàng loạt ---------------- */
+bulkPicker({grid: $('grid'), toolbar: $('rtOpen').parentElement, all: () => view().map(x => x.id), remove: async (ids, st) => {
+  if (!K.auth().token) { alert('Cần GitHub token (trang Thư viện → ⚙ Cài đặt).'); return null; }
+  const order = x => x.kind === 'character' && x.ref.type === 'custom' ? 0 : 1;   // Custom xoá trước model gốc
+  const list = allItems().filter(x => ids.includes(x.id)).sort((a, b) => order(a) - order(b));
+  const bases = list.filter(x => x.kind === 'character' && x.ref.type === 'base').map(x => x.ref.file);
+  const deps = S.chars.filter(x => x.ref.type === 'custom' && bases.includes(x.ref.base) && !ids.includes(x.id)).length;
+  if (!list.length || !askDelete(list.map(x => x.name), deps ? '\n\n⚠ ' + deps + ' nhân vật Custom không được chọn đang dùng model gốc sẽ bị xoá, chúng sẽ không mở được nữa.' : '')) return null;
+  const failed = [], gone = new Set(); let n = 0;
+  for (const it of list) {
+    st('Đang xoá ' + (++n) + '/' + list.length + ': ' + it.name);
+    try {
+      if (it.kind === 'character') {
+        await deleteCharacter(K, M, {custom: it.ref.type === 'custom', id: it.ref.id, file: it.ref.file, name: it.name, thumb: thumbPath(it)});
+        S.chars = S.chars.filter(x => x.id !== it.id); S.newChars = S.newChars.filter(x => x.id !== it.id); S.pendingChars = S.pendingChars.filter(x => x.file !== it.ref.file);
+      } else if (it.kind === 'scene') {
+        await writeScenes(l => l.filter(x => x.id !== it.ref.id), 'Delete scene ' + it.name);
+      } else if (it.kind === 'project') {
+        await K.ghDelete(it.ref.path, 'Delete project ' + it.name);
+        try { const a = JSON.parse(localStorage.getItem('3dis.projects') || '[]'); localStorage.setItem('3dis.projects', JSON.stringify(a.filter(p => p.id !== it.ref.id))); } catch (e) { /* bỏ qua */ }
+        S.projs = S.projs.filter(x => x.id !== it.id);
+      } else {
+        const tp = thumbPath(it);
+        await K.ghDelete(it.path, 'Delete library item ' + it.name);
+        if (tp && !/^data:/.test(tp)) await K.ghDelete(tp, 'Delete library thumbnail ' + it.name);
+        gone.add(it.id);
+      }
+      S.fresh.delete(it.id);
+    } catch (e) { failed.push(it.name + ' — ' + e.message); }
+  }
+  if (gone.size) {
+    const latest = (await K.readJSON(INDEX, {version: 1, items: []})) || {}, items = (latest.items || []).filter(x => !gone.has(x.id));
+    await K.ghPutText(INDEX, JSON.stringify({version: 1, items}, null, 2), 'Delete ' + gone.size + ' library items');
+    S.items = items; S.pending = S.pending.filter(x => !gone.has(x.id));
+  }
+  render(); return failed;
+}});
+
+/* ---------------- Khởi động ---------------- */
+(async function init() {
+  fillUpCat();
+  const a = K.auth(); $('gitState').textContent = !K.GH() ? (K.storeMode() === 'folder' ? 'Kho: thư mục' : 'Kho: trình duyệt') : (a.token ? 'GitHub kết nối' : 'GitHub chưa kết nối'); $('gitState').className = 'pill' + (a.token ? '' : ' off');
+  render();
+  try { const idx = await K.readJSON(INDEX, {version: 1, items: []}); S.items = Array.isArray(idx?.items) ? idx.items : []; } catch (e) { console.warn(e); }
+  render();
+  loadChars();
+  loadProjects();
+  loadScenes();
+})();
+</script></body></html>
