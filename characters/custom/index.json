@@ -2,6 +2,15 @@
   "version": 1,
   "characters": [
     {
+      "id": "zombie-nu-cute-mybvn8tu",
+      "name": "Zombie nu cute",
+      "base": "Zombie_nu.character.json",
+      "items": 0,
+      "dataPath": "characters/custom/zombie-nu-cute-mybvn8tu.json",
+      "thumbnail": "./characters/custom/thumbs/zombie-nu-cute-mybvn8tu.png",
+      "updatedAt": "2026-12-31T18:08:10.098Z"
+    },
+    {
       "id": "zombie-nam-cute-mybvmm57",
       "name": "Zombie nam cute",
       "base": "Zombie_nam.character.json",
