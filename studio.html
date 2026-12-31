@@ -2870,6 +2870,40 @@ sync();
 const tp=syncTp;syncTp=function(){tp();if(!playing||!P)return;
   for(const id of ['tl','kf']){const b=$(id);if(b&&!b.hidden)b.scrollLeft=Math.max(0,t*pps-(b.clientWidth-LW)/2)}};
 }
+
+/* ---------- Xem trước động: mọi ô trong lưới clip tự phát lặp lại (chỉ vẽ ô đang nhìn thấy, ~15 khung/giây) ---------- */
+{const seen=new Set(),PV={key:'',rt:null,busy:false,ren:null,scene:null,cam:null,loading:0,last:0,next:0};
+ const io=new IntersectionObserver(es=>{for(const e of es)e.isIntersecting?seen.add(e.target):seen.delete(e.target)},{rootMargin:'40px'});
+ const scan=()=>{for(const el of seen)if(!el.isConnected){io.unobserve(el);seen.delete(el)}$('panel').querySelectorAll('.cd[data-clip]').forEach(el=>io.observe(el))};
+ new MutationObserver(scan).observe($('panel'),{childList:true,subtree:true});scan();
+ function init(){if(PV.ren)return;const r=PV.ren=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setSize(192,192,false);
+  const s=PV.scene=new THREE.Scene(),d=new THREE.DirectionalLight(0xffffff,1.6);d.position.set(1,2,3);s.add(new THREE.HemisphereLight(0xffffff,0x556070,1.6),d);
+  PV.cam=new THREE.PerspectiveCamera(30,1,.05,50)}
+ /* một bản sao model riêng cho phần xem trước, không đụng tới nhân vật trong cảnh */
+ async function load(file){PV.busy=true;try{init();const o=skClone(await getF(file)),g=new THREE.Group();o.position.set(0,0,0);
+   const bx=bodyBox(o),sz=bx.getSize(new THREE.Vector3()),c=bx.getCenter(new THREE.Vector3());o.position.set(-c.x,-bx.min.y,-c.z);g.add(o);markRest(o);
+   const fit=1.7/Math.max(sz.y,.001);g.scale.setScalar(fit);o.traverse(n=>{if(n.isMesh)n.frustumCulled=false});
+   let hips=null;o.traverse(n=>{if(!hips&&n.isBone&&/hips|pelvis/i.test(n.name))hips=n});
+   if(PV.rt)PV.scene.remove(PV.rt.g);PV.scene.add(g);PV.rt={g,o,hips,clips:{},mx:new THREE.AnimationMixer(o)};PV.key=file}
+  catch(e){console.warn('[studio] không tải được model xem trước:',e.message);PV.key=file;PV.rt=null}PV.busy=false}
+ const v=new THREE.Vector3();
+ function draw(el,clip,now){const rt=PV.rt,img=el.querySelector('img');let cv=el.querySelector('canvas');
+  if(!cv){if(!img)return;const w=img.clientWidth||96,h=img.clientHeight||96,k=Math.min(devicePixelRatio||1,2);cv=document.createElement('canvas');cv.width=Math.round(w*k);cv.height=Math.round(h*k);
+   cv.style.cssText='display:block;margin:0 auto;width:'+w+'px;height:'+h+'px';img.after(cv);img.style.display='none'}
+  rt.mx.stopAllAction();rt.mx.clipAction(clip).play();rt.mx.setTime(now/1000%(clip.duration||1));rt.g.updateMatrixWorld(true);
+  let x=0,z=0;if(rt.hips){rt.hips.getWorldPosition(v);x=v.x;z=v.z}
+  const asp=cv.width/cv.height;PV.cam.aspect=asp;PV.cam.position.set(x,1.1,z+4.3/Math.min(asp,1));PV.cam.lookAt(x,.9,z);PV.cam.updateProjectionMatrix();
+  PV.ren.setSize(cv.width,cv.height,false);PV.ren.render(PV.scene,PV.cam);
+  const c2=cv.getContext('2d');c2.clearRect(0,0,cv.width,cv.height);c2.drawImage(PV.ren.domElement,0,0)}
+ function tick(now){requestAnimationFrame(tick);
+  if(now-PV.last<66||tab!=='clip'||!P||EXP||SBRUN||document.hidden||!seen.size)return;PV.last=now;
+  const ch=chOf();if(!ch||PV.busy)return;if(PV.key!==ch.file){load(ch.file);return}if(!PV.rt)return;
+  const L=[...seen].filter(el=>el.isConnected&&el.offsetParent),n=Math.min(L.length,8),rt=PV.rt;   // tối đa 8 ô mỗi nhịp, xoay vòng
+  for(let i=0;i<n;i++){const el=L[(PV.next+i)%L.length],id=el.dataset.clip;
+   if(id in rt.clips){if(rt.clips[id])draw(el,rt.clips[id],now)}
+   else if(PV.loading<2){PV.loading++;const tmp={...rt,clips:{}};getClip(tmp,id).then(c=>{rt.clips[id]=c}).finally(()=>PV.loading--)}}
+  PV.next=L.length?(PV.next+n)%L.length:0}
+ requestAnimationFrame(tick)}
 </script></body></html>
 <style>
 #mList,#mBar,#mPlay,#mMsg{display:none}
