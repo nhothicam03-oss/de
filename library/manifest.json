@@ -11,6 +11,10 @@
     "Co_gai_dong_ho_cat.character.json": {
       "thumbnail": "./library/thumbnails/characters/co-gai-dong-ho-cat.png",
       "updatedAt": "2027-01-01T04:36:18.445Z"
+    },
+    "Girl_zuto.character.json": {
+      "thumbnail": "./library/thumbnails/characters/girl-zuto.png",
+      "updatedAt": "2027-01-01T05:22:50.721Z"
     }
   },
   "animations": [
