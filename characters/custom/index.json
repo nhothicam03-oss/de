@@ -2,6 +2,15 @@
   "version": 1,
   "characters": [
     {
+      "id": "girl-zuto-cute-mycnjnsw",
+      "name": "Girl zuto cute",
+      "base": "Girl_zuto.character.json",
+      "items": 0,
+      "dataPath": "characters/custom/girl-zuto-cute-mycnjnsw.json",
+      "thumbnail": "./characters/custom/thumbs/girl-zuto-cute-mycnjnsw.png",
+      "updatedAt": "2027-01-01T07:09:12.129Z"
+    },
+    {
       "id": "zombie-nu-cute-mybvn8tu",
       "name": "Zombie nu cute",
       "base": "Zombie_nu.character.json",
