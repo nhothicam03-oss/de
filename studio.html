@@ -664,13 +664,24 @@ addEventListener('keydown',e=>{
  if(!P||EXP||!(e.ctrlKey||e.metaKey)||e.altKey||e.shiftKey)return;const k=e.key.toLowerCase();if(k!=='c'&&k!=='x'&&k!=='v')return;
  const g=document.activeElement,tg=g&&g.tagName;
  if(tg==='TEXTAREA'||tg==='SELECT'||(tg==='INPUT'&&!/^(checkbox|range|button|radio|color)$/.test(g.type))||(g&&g.isContentEditable)||document.querySelector('dialog[open]'))return;   // đang gõ chữ → để trình duyệt tự xử lý
- if(TLV==='kf'&&KF.sel.size)return;                          // đang chọn keyframe → không đụng tới
- if(k==='c'&&String(getSelection()).length)return;           // đang bôi đen chữ → copy chữ như thường
+  if(k==='c'&&String(getSelection()).length)return;           // đang bôi đen chữ → copy chữ như thường
  e.preventDefault();
  cbAct(k)});
-function cbAct(k){if(!P)return;if(k==='v')return cbPaste();
+/* Copy / Cut / Paste key trong bảng Keyframe: dán tại đường xanh, giữ nguyên khoảng cách giữa các key */
+let KCB=null;
+function kfCopy(cut){const a=[...KF.sel].map(kfFind).filter(Boolean);if(!a.length)return;const t0=Math.min(...a.map(f=>f.key.t));
+ KCB=a.map(f=>({id:f.ob.it.id,k:f.ob.k,g:f.g,dt:f.key.t-t0,v:f.key.v.slice(),e:f.key.e}));
+ const id=KCB[0].id;if(KCB[0].k!=='cam'&&KCB.every(c=>c.id===id)){sel={id};renderPanel();renderOv()}
+ if(cut)kfDelSel();else renderTL();cbToast((cut?'Đã cắt ':'Đã sao chép ')+a.length+' key — đưa đường xanh tới khung muốn rồi bấm Ctrl+V')}
+function kfPaste(){const objs=kfObjs(sc()),find=id=>objs.find(o=>o.it.id===id),one=KCB.every(c=>c.id===KCB[0].id),cs=sel&&find(sel.id),at=kfT(),ids=[];let end=0;
+ for(const c of KCB){const o=c.k==='cam'?objs[0]:(one&&cs&&cs.k===c.k?cs:find(c.id));if(!o)continue;
+  const kf=o.it.kf=o.it.kf||{},a=kf[c.g]=kf[c.g]||[],tm=r5(at+c.dt);let key=a.find(x=>Math.abs(x.t-tm)<1e-4);
+  if(!key){key={id:uid(),t:tm};a.push(key);a.sort((p,q)=>p.t-q.t)}key.v=c.v.slice();key.e=c.e;ids.push(key.id);end=Math.max(end,tm)}
+ if(!ids.length)return cbToast('Không dán được: hãy bấm tên một đối tượng cùng loại trong bảng Keyframe rồi thử lại.');
+ KF.sel=new Set(ids);if(end>sc().duration)sc().duration=Math.ceil(end);touch();renderTL();apply();renderOv();cbToast('Đã dán '+ids.length+' key tại khung '+(curF()+1))}
+function cbAct(k){if(!P)return;if(TLV==='kf'){if(k!=='v'&&KF.sel.size)return kfCopy(k==='x');if(k==='v'&&KCB)return kfPaste()}if(k==='v')return cbPaste();
  if(!sel||!loc())return cbToast('Chọn một clip hoặc đối tượng trước (bấm vào nó trong khung hoặc trên timeline).');
- if(cbCopy(k==='x')){const lb=CB.label;if(k==='x')remove();cbToast((k==='x'?'Đã cắt ':'Đã sao chép ')+lb+' — Ctrl+V để dán tại đường chạy')}}
+ if(cbCopy(k==='x')){KCB=null;const lb=CB.label;if(k==='x')remove();cbToast((k==='x'?'Đã cắt ':'Đã sao chép ')+lb+' — Ctrl+V để dán tại đường chạy')}}
 $('bCut').onclick=()=>cbAct('x');$('bCopy').onclick=()=>cbAct('c');$('bPaste').onclick=()=>cbAct('v');
 
 /* ---------- Split: chia đôi clip / khối đang chọn tại đường chạy (nút Split hoặc phím K) ---------- */
