@@ -2,12 +2,12 @@
  "id": "1usa6owxp",
  "name": "zom",
  "created": 1798810738621,
- "updated": 1798871314048,
+ "updated": 1798885171483,
  "scenes": [
   {
    "id": "uz05mtwxp",
    "name": "Cảnh 1",
-   "duration": 8,
+   "duration": 3,
    "bg": "#171923",
    "cam": null,
    "chars": [
@@ -20,8 +20,8 @@
       "dataPath": "characters/custom/zombie-nam-cute-mybvmm57.json",
       "name": "Zombie nam cute"
      },
-     "x": 0,
-     "z": 0,
+     "x": 0.89,
+     "z": -8.34,
      "rot": 0,
      "scale": 1,
      "opacity": 1,
@@ -38,7 +38,7 @@
        "id": "reec7azpx",
        "clip": "talk-excited-mybukztc",
        "start": 0,
-       "dur": 4.04,
+       "dur": 3,
        "loop": true
       }
      ]
@@ -56,6 +56,27 @@
      "x": -0.17,
      "y": 0.03,
      "z": 10.95,
+     "rx": 0,
+     "rot": 0,
+     "rz": 0,
+     "sx": 1,
+     "sy": 1,
+     "sz": 1,
+     "lock": true,
+     "fixed": true,
+     "opacity": 1
+    },
+    {
+     "id": "le912ocul",
+     "name": "lang_dem_trang",
+     "src": "loc",
+     "ref": "yvtqrgbmr",
+     "cat": "",
+     "path": "",
+     "ext": "glb",
+     "x": 0,
+     "y": 0,
+     "z": 0,
      "rx": 0,
      "rot": 0,
      "rz": 0,
@@ -117,13 +138,33 @@
        "fxi": 1,
        "tin": 0,
        "tout": 0,
-       "dur": 3
+       "dur": 2.97
       }
      ]
     }
    ],
-   "lights": [],
-   "bgt": "color",
+   "lights": [
+    {
+     "id": "udxc0xg3t",
+     "name": "Bán cầu 1",
+     "lt": "hemi",
+     "on": true,
+     "color": "#ffffff",
+     "helper": true,
+     "shadow": false,
+     "x": -2.4,
+     "z": 2,
+     "rx": 0,
+     "rot": 0,
+     "rz": 0,
+     "distance": 0,
+     "decay": 2,
+     "intensity": 1.5,
+     "color2": "#666070",
+     "y": 3
+    }
+   ],
+   "bgt": "env",
    "bg2": "#5b3fa8",
    "bga": 135,
    "bgfit": "cover",
@@ -141,6 +182,639 @@
     "cty": 0.6993,
     "ctz": -3.5638,
     "cfov": 35
+   },
+   "bgm": "lib:lang-dem-trang-360-mye7hyek0nd",
+   "env": {
+    "preset": "sky",
+    "pzoom": 1.36,
+    "pbd": 2,
+    "pgh": 4,
+    "poff": -0.89,
+    "rot": -1,
+    "plock": false,
+    "ibl": false,
+    "exp": 0.51
+   },
+   "cine": {
+    "mode": "moon"
+   },
+   "shadowK": 1,
+   "shadowSoft": 0.2
+  },
+  {
+   "id": "l5ad0pk39",
+   "name": "Cảnh 2",
+   "duration": 5.04,
+   "bg": "#171923",
+   "cam": null,
+   "chars": [
+    {
+     "id": "p7m8ijvhc",
+     "file": "Zombie_nam.character.json",
+     "name": "Zombie nam cute",
+     "custom": {
+      "id": "zombie-nam-cute-mybvmm57",
+      "dataPath": "characters/custom/zombie-nam-cute-mybvmm57.json",
+      "name": "Zombie nam cute"
+     },
+     "x": 0,
+     "z": 0,
+     "rot": 0,
+     "scale": 1,
+     "opacity": 1,
+     "y": 0,
+     "rx": 0,
+     "rz": 0,
+     "sx": 1,
+     "sy": 1,
+     "sz": 1,
+     "lock": true,
+     "fixed": true,
+     "clips": [
+      {
+       "id": "dl2di02il",
+       "clip": "talk-listen-mybukztd",
+       "start": 0,
+       "dur": 5.04,
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "props": [],
+   "tracks": [
+    {
+     "id": "20neisfld",
+     "items": [
+      {
+       "id": "q0nixv0sq",
+       "type": "aud",
+       "start": 0,
+       "vol": 0.8,
+       "dur": 4.73,
+       "url": "",
+       "media": "39feu5e84",
+       "name": "Ghi âm 16:39:11.wav"
+      }
+     ]
+    },
+    {
+     "id": "geku03z3x",
+     "items": []
+    }
+   ],
+   "camk": {
+    "id": "r1cnjdk3f",
+    "name": "Camera",
+    "isCam": true,
+    "cpx": -0.2004,
+    "cpy": 0.6353,
+    "cpz": 2.9638,
+    "ctx": 0.0122,
+    "cty": 0.8209,
+    "ctz": 0.0008,
+    "cfov": 35,
+    "kf": {
+     "pos": [
+      {
+       "id": "1hq4bo99m",
+       "t": 0,
+       "v": [
+        0.00792,
+        1.2196,
+        1.61305
+       ],
+       "e": "ease"
+      },
+      {
+       "id": "ys4rusvro",
+       "t": 0.83333,
+       "v": [
+        0.04848,
+        1.42155,
+        1.63831
+       ],
+       "e": "ease"
+      },
+      {
+       "id": "6gq8lbwd4",
+       "t": 0.9,
+       "v": [
+        -3.04119,
+        1.14331,
+        0.30291
+       ],
+       "e": "ease"
+      },
+      {
+       "id": "poqqs512p",
+       "t": 2.63333,
+       "v": [
+        -2.71931,
+        0.94675,
+        1.4296
+       ],
+       "e": "ease"
+      },
+      {
+       "id": "92aw2q940",
+       "t": 2.66667,
+       "v": [
+        0.2721,
+        1.35347,
+        3.02855
+       ],
+       "e": "ease"
+      },
+      {
+       "id": "cwfheesl1",
+       "t": 5.03333,
+       "v": [
+        -0.20039,
+        0.63532,
+        2.96378
+       ],
+       "e": "ease"
+      }
+     ],
+     "rot": [
+      {
+       "id": "al6zl999m",
+       "t": 0,
+       "v": [
+        -0.00002,
+        1.20126,
+        -0.00342
+       ],
+       "e": "ease"
+      },
+      {
+       "id": "1upgkbvro",
+       "t": 0.83333,
+       "v": [
+        -0.01894,
+        1.15105,
+        -0.05
+       ],
+       "e": "ease"
+      },
+      {
+       "id": "7fv9s3wd4",
+       "t": 0.9,
+       "v": [
+        0.0122,
+        0.8209,
+        0.0008
+       ],
+       "e": "ease"
+      },
+      {
+       "id": "um3f0e12p",
+       "t": 2.63333,
+       "v": [
+        0.0122,
+        0.8209,
+        0.0008
+       ],
+       "e": "ease"
+      },
+      {
+       "id": "bz2y7w940",
+       "t": 2.66667,
+       "v": [
+        0.0122,
+        0.8209,
+        0.0008
+       ],
+       "e": "ease"
+      },
+      {
+       "id": "mlmhgisl1",
+       "t": 5.03333,
+       "v": [
+        0.0122,
+        0.8209,
+        0.0008
+       ],
+       "e": "ease"
+      }
+     ],
+     "scl": [
+      {
+       "id": "8bpl1699m",
+       "t": 0,
+       "v": [
+        35
+       ],
+       "e": "ease"
+      },
+      {
+       "id": "6xl2w6vro",
+       "t": 0.83333,
+       "v": [
+        35
+       ],
+       "e": "ease"
+      },
+      {
+       "id": "04e61swd4",
+       "t": 0.9,
+       "v": [
+        35
+       ],
+       "e": "ease"
+      },
+      {
+       "id": "gnpd7h12p",
+       "t": 2.63333,
+       "v": [
+        35
+       ],
+       "e": "ease"
+      },
+      {
+       "id": "dnxgmu940",
+       "t": 2.66667,
+       "v": [
+        35
+       ],
+       "e": "ease"
+      },
+      {
+       "id": "vmrb7ssl1",
+       "t": 5.03333,
+       "v": [
+        35
+       ],
+       "e": "ease"
+      }
+     ]
+    }
+   },
+   "lights": [
+    {
+     "id": "gk9c6kfoi",
+     "name": "Bán cầu 1",
+     "lt": "hemi",
+     "on": true,
+     "color": "#ffffff",
+     "helper": true,
+     "shadow": false,
+     "x": -2.4,
+     "z": 2,
+     "rx": 0,
+     "rot": 0,
+     "rz": 0,
+     "distance": 0,
+     "decay": 2,
+     "intensity": 1.5,
+     "color2": "#666070",
+     "y": 3
+    }
+   ],
+   "bgt": "pano",
+   "bgm": "lib:lang-dem-trang-360-mye7hyek0nd",
+   "env": {
+    "preset": "sky",
+    "pzoom": 1.31,
+    "pbd": 7.3,
+    "pgh": 4,
+    "poff": -0.42,
+    "exp": 1.13
+   },
+   "cine": {
+    "mode": "moon"
+   },
+   "shadowK": 1,
+   "shadowSoft": 0.2
+  },
+  {
+   "id": "jhx6n02ax",
+   "name": "Cảnh 3",
+   "duration": 4.6,
+   "bg": "#171923",
+   "cam": null,
+   "chars": [
+    {
+     "id": "8s11y52yv",
+     "file": "Girl_zuto.character.json",
+     "name": "Girl zuto cute",
+     "custom": {
+      "id": "girl-zuto-cute-mycnjnsw",
+      "dataPath": "characters/custom/girl-zuto-cute-mycnjnsw.json",
+      "name": "Girl zuto cute"
+     },
+     "x": 0,
+     "z": -1.67,
+     "rot": 0,
+     "scale": 1,
+     "opacity": 1,
+     "y": 0,
+     "rx": 0,
+     "rz": 0,
+     "sx": 1,
+     "sy": 1,
+     "sz": 1,
+     "lock": true,
+     "fixed": true,
+     "clips": [
+      {
+       "id": "b0c3s8vi5",
+       "clip": "walk-tung-tang-mycnrkyb",
+       "start": 0,
+       "dur": 4.6,
+       "loop": true
+      }
+     ],
+     "kf": {
+      "pos": [
+       {
+        "id": "n0mpyzczg",
+        "t": 0,
+        "v": [
+         0,
+         0,
+         -1.67
+        ],
+        "e": "ease"
+       },
+       {
+        "id": "twhvkikkw",
+        "t": 3.36667,
+        "v": [
+         0,
+         0,
+         -0.05
+        ],
+        "e": "ease"
+       }
+      ],
+      "rot": [
+       {
+        "id": "gsv6n6czg",
+        "t": 0,
+        "v": [
+         0,
+         0,
+         0
+        ],
+        "e": "ease"
+       },
+       {
+        "id": "tnuls6kkw",
+        "t": 3.36667,
+        "v": [
+         0,
+         0,
+         0
+        ],
+        "e": "ease"
+       }
+      ],
+      "scl": [
+       {
+        "id": "9l9d10czg",
+        "t": 0,
+        "v": [
+         1,
+         1,
+         1
+        ],
+        "e": "ease"
+       },
+       {
+        "id": "m4baf9kkw",
+        "t": 3.36667,
+        "v": [
+         1,
+         1,
+         1
+        ],
+        "e": "ease"
+       }
+      ]
+     }
+    }
+   ],
+   "props": [],
+   "tracks": [
+    {
+     "id": "lhop9bo2f",
+     "items": [
+      {
+       "id": "rja0wt593",
+       "type": "aud",
+       "start": 0,
+       "vol": 0.8,
+       "dur": 2.8,
+       "url": "",
+       "media": "gsum3mgy6",
+       "name": "Ghi âm 17:14:14.wav"
+      }
+     ]
+    },
+    {
+     "id": "xhl729yfg",
+     "items": []
+    },
+    {
+     "id": "uskwje35t",
+     "items": [
+      {
+       "id": "3t329135t",
+       "type": "aud",
+       "start": 1.8666666666666667,
+       "vol": 0.8,
+       "dur": 2.69,
+       "url": "",
+       "media": "3io0u20kr",
+       "name": "hôm nay đi chơi vui quá đi.wav"
+      }
+     ]
+    },
+    {
+     "id": "xi8gly3er",
+     "items": [
+      {
+       "id": "lh61hg3er",
+       "type": "tts",
+       "start": 0,
+       "text": "Xin chào các bạn",
+       "lang": "vi",
+       "voice": "",
+       "ch": "",
+       "rate": 1,
+       "pitch": 1,
+       "vol": 1,
+       "dur": 1.28
+      }
+     ]
+    }
+   ],
+   "camk": {
+    "id": "bo0kuy2ba",
+    "name": "Camera",
+    "isCam": true,
+    "cpx": 0.0142,
+    "cpy": 14.5764,
+    "cpz": -1.5955,
+    "ctx": 0.0143,
+    "cty": 1.31,
+    "ctz": -1.6088,
+    "cfov": 35,
+    "kf": {
+     "pos": [
+      {
+       "id": "1g3dlqs1p",
+       "t": 0,
+       "v": [
+        0.01423,
+        14.5764,
+        -1.5955
+       ],
+       "e": "ease"
+      },
+      {
+       "id": "coc78avij",
+       "t": 1.3,
+       "v": [
+        0.0143,
+        1.30998,
+        1.43504
+       ],
+       "e": "ease"
+      },
+      {
+       "id": "rs5dc6gac",
+       "t": 3.4,
+       "v": [
+        0.00289,
+        1.37277,
+        3.41587
+       ],
+       "e": "ease"
+      },
+      {
+       "id": "3p4ulyfwf",
+       "t": 4.53333,
+       "v": [
+        0.0029,
+        1.3728,
+        3.4159
+       ],
+       "e": "ease"
+      }
+     ],
+     "rot": [
+      {
+       "id": "mmr6hfs1p",
+       "t": 0,
+       "v": [
+        0.0143,
+        1.31,
+        -1.6088
+       ],
+       "e": "ease"
+      },
+      {
+       "id": "1gs39avij",
+       "t": 1.3,
+       "v": [
+        0.0143,
+        1.30998,
+        -1.60879
+       ],
+       "e": "ease"
+      },
+      {
+       "id": "n1a5tlgac",
+       "t": 3.4,
+       "v": [
+        -0.07,
+        0.43858,
+        -1.52793
+       ],
+       "e": "ease"
+      },
+      {
+       "id": "pzo2y2fwf",
+       "t": 4.53333,
+       "v": [
+        -0.07,
+        0.4386,
+        -1.5279
+       ],
+       "e": "ease"
+      }
+     ],
+     "scl": [
+      {
+       "id": "d84t0xs1p",
+       "t": 0,
+       "v": [
+        35
+       ],
+       "e": "ease"
+      },
+      {
+       "id": "myh6zjvij",
+       "t": 1.3,
+       "v": [
+        35
+       ],
+       "e": "ease"
+      },
+      {
+       "id": "pwxul8gac",
+       "t": 3.4,
+       "v": [
+        35
+       ],
+       "e": "ease"
+      },
+      {
+       "id": "kmpwfpfwf",
+       "t": 4.53333,
+       "v": [
+        35
+       ],
+       "e": "ease"
+      }
+     ]
+    }
+   },
+   "lights": [
+    {
+     "id": "hd08h0iau",
+     "name": "Bán cầu 1",
+     "lt": "hemi",
+     "on": true,
+     "color": "#ffffff",
+     "helper": true,
+     "shadow": false,
+     "x": -2.4,
+     "z": 2,
+     "rx": 0,
+     "rot": 0,
+     "rz": 0,
+     "distance": 0,
+     "decay": 2,
+     "intensity": 1.5,
+     "color2": "#666070",
+     "y": 3
+    }
+   ],
+   "bgt": "pano",
+   "bgm": "lib:lang-dem-trang-360-mye7hyek0nd",
+   "env": {
+    "preset": "sky",
+    "pzoom": 1.39,
+    "pbd": 0,
+    "poff": 0.2,
+    "pgh": 4
+   },
+   "cine": {
+    "mode": "moon"
    }
   }
  ],
@@ -176,6 +850,43 @@
    "path": "projects/media/jgkdslm5q.wav",
    "size": 285040,
    "mime": "audio/wav"
+  },
+  {
+   "id": "39feu5e84",
+   "name": "Ghi âm 16:39:11.wav",
+   "type": "aud",
+   "dur": 4.73,
+   "mod": 1798882751236,
+   "keep": 1,
+   "sfx": 1,
+   "path": "projects/media/39feu5e84.wav",
+   "size": 453916,
+   "mime": "audio/wav"
+  },
+  {
+   "id": "gsum3mgy6",
+   "name": "Ghi âm 17:14:14.wav",
+   "type": "aud",
+   "dur": 5.39,
+   "mod": 1798884854285,
+   "keep": 1,
+   "sfx": 1,
+   "path": "projects/media/gsum3mgy6.wav",
+   "size": 517276,
+   "mime": "audio/wav"
+  },
+  {
+   "id": "3io0u20kr",
+   "name": "hôm nay đi chơi vui quá đi.wav",
+   "type": "aud",
+   "dur": 2.69,
+   "mod": 1798885066347,
+   "keep": 1,
+   "sfx": 1,
+   "path": "projects/media/3io0u20kr.wav",
+   "size": 258064,
+   "mime": "audio/wav"
   }
- ]
+ ],
+ "autoTrim": true
 }
