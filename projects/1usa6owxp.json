@@ -2,7 +2,7 @@
  "id": "1usa6owxp",
  "name": "zom",
  "created": 1798810738621,
- "updated": 1798811175590,
+ "updated": 1798871314048,
  "scenes": [
   {
    "id": "uz05mtwxp",
@@ -44,7 +44,29 @@
      ]
     }
    ],
-   "props": [],
+   "props": [
+    {
+     "id": "k4l4kpoq3",
+     "name": "lang_dem_trang",
+     "src": "loc",
+     "ref": "n59frbdhc",
+     "cat": "",
+     "path": "",
+     "ext": "glb",
+     "x": -0.17,
+     "y": 0.03,
+     "z": 10.95,
+     "rx": 0,
+     "rot": 0,
+     "rz": 0,
+     "sx": 1,
+     "sy": 1,
+     "sz": 1,
+     "lock": true,
+     "fixed": true,
+     "opacity": 1
+    }
+   ],
    "tracks": [
     {
      "id": "prkxyd26p",
@@ -62,12 +84,42 @@
      ]
     },
     {
-     "id": "fphguiwse",
-     "items": []
-    },
-    {
-     "id": "pviunbz11",
-     "items": []
+     "id": "ibq0m317j",
+     "items": [
+      {
+       "id": "1d7bxe17j",
+       "type": "cam",
+       "start": 0,
+       "follow": 0,
+       "fsm": 0.4,
+       "target": "xgt4kucxd",
+       "shot": "wide",
+       "fp": [
+        0.00114,
+        0.89443,
+        1.50288
+       ],
+       "fa": [
+        0.00114,
+        0.89443,
+        0.05016
+       ],
+       "ffov": 35,
+       "yaw": 0,
+       "hgt": 0,
+       "pit": 0,
+       "rol": 0,
+       "pin": 0,
+       "fov": 35,
+       "mv": "none",
+       "mva": 1,
+       "fxk": "none",
+       "fxi": 1,
+       "tin": 0,
+       "tout": 0,
+       "dur": 3
+      }
+     ]
     }
    ],
    "lights": [],
@@ -81,7 +133,14 @@
    "camk": {
     "id": "b2ned8x9l",
     "name": "Camera",
-    "isCam": true
+    "isCam": true,
+    "cpx": -0.4715,
+    "cpy": 1.8406,
+    "cpz": 5.7533,
+    "ctx": 0.2732,
+    "cty": 0.6993,
+    "ctz": -3.5638,
+    "cfov": 35
    }
   }
  ],
