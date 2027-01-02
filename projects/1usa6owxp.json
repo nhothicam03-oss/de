@@ -2,7 +2,7 @@
  "id": "1usa6owxp",
  "name": "zom",
  "created": 1798810738621,
- "updated": 1798885171483,
+ "updated": 1798885415722,
  "scenes": [
   {
    "id": "uz05mtwxp",
@@ -491,7 +491,7 @@
   {
    "id": "jhx6n02ax",
    "name": "Cảnh 3",
-   "duration": 4.6,
+   "duration": 5.07,
    "bg": "#171923",
    "cam": null,
    "chars": [
@@ -505,7 +505,7 @@
       "name": "Girl zuto cute"
      },
      "x": 0,
-     "z": -1.67,
+     "z": -0.05,
      "rot": 0,
      "scale": 1,
      "opacity": 1,
@@ -649,18 +649,54 @@
        "dur": 1.28
       }
      ]
+    },
+    {
+     "id": "wphvkn859",
+     "items": [
+      {
+       "id": "sp2qv1859",
+       "type": "expr",
+       "start": 1.7333333333333334,
+       "ch": "8s11y52yv",
+       "expr": "morph:vui",
+       "amt": 1,
+       "sync": true,
+       "rest": 0,
+       "mamp": 0.5,
+       "blink": true,
+       "dur": 2
+      }
+     ]
+    },
+    {
+     "id": "tkjo1lj9l",
+     "items": [
+      {
+       "id": "k6y6gaj9l",
+       "type": "expr",
+       "start": 3.066666666666667,
+       "ch": "8s11y52yv",
+       "expr": "morph:cuoimim",
+       "amt": 1,
+       "sync": true,
+       "rest": 0,
+       "mamp": 0.5,
+       "blink": true,
+       "dur": 2
+      }
+     ]
     }
    ],
    "camk": {
     "id": "bo0kuy2ba",
     "name": "Camera",
     "isCam": true,
-    "cpx": 0.0142,
-    "cpy": 14.5764,
-    "cpz": -1.5955,
-    "ctx": 0.0143,
-    "cty": 1.31,
-    "ctz": -1.6088,
+    "cpx": 0.0029,
+    "cpy": 1.3728,
+    "cpz": 3.4159,
+    "ctx": -0.07,
+    "cty": 0.4386,
+    "ctz": -1.5279,
     "cfov": 35,
     "kf": {
      "pos": [
@@ -681,6 +717,16 @@
         0.0143,
         1.30998,
         1.43504
+       ],
+       "e": "ease"
+      },
+      {
+       "id": "g8c5kywk2",
+       "t": 1.73333,
+       "v": [
+        0.013,
+        1.3169,
+        1.6533
        ],
        "e": "ease"
       },
@@ -727,6 +773,16 @@
        "e": "ease"
       },
       {
+       "id": "4qmdtqwk2",
+       "t": 1.73333,
+       "v": [
+        0.005,
+        1.214,
+        -1.5999
+       ],
+       "e": "ease"
+      },
+      {
        "id": "n1a5tlgac",
        "t": 3.4,
        "v": [
@@ -759,6 +815,14 @@
       {
        "id": "myh6zjvij",
        "t": 1.3,
+       "v": [
+        35
+       ],
+       "e": "ease"
+      },
+      {
+       "id": "02d5c1wk2",
+       "t": 1.73333,
        "v": [
         35
        ],
