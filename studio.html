@@ -2942,6 +2942,45 @@ const tp=syncTp;syncTp=function(){tp();if(!playing||!P)return;
    else if(PV.loading<2){PV.loading++;const tmp={...rt,clips:{}};getClip(tmp,id).then(c=>{rt.clips[id]=c}).finally(()=>PV.loading--)}}
   PV.next=L.length?(PV.next+n)%L.length:0}
  requestAnimationFrame(tick)}
+
+/* ---------- Nhật ký sản xuất: chụp ảnh nhỏ mỗi khi dự án thay đổi, lưu IndexedDB, xuất video tua nhanh ---------- */
+{const jdb=new Promise((ok,no)=>{const r=indexedDB.open('3dis.journal',1);r.onupgradeneeded=()=>r.result.createObjectStore('f',{autoIncrement:true}).createIndex('p','p');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const key=()=>String(P.id||P.created||P.name),req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}),
+store=async m=>(await jdb).transaction('f',m).objectStore('f'),list=async()=>req((await store('readonly')).index('p').getAll(key()));
+const count=()=>{const a=P.scenes;return{'cảnh':a.length,'nhân vật':a.reduce((n,s)=>n+s.chars.length,0),'mô hình':a.reduce((n,s)=>n+(s.props||[]).length,0),'clip':a.reduce((n,s)=>n+s.chars.reduce((m,c)=>m+c.clips.length,0),0),'khối timeline':a.reduce((n,s)=>n+s.tracks.reduce((m,t)=>m+t.items.length,0),0)}};
+let last='',prev=null,lk='',work=false,warned=false,making=false;
+async function snapJ(){if(!P||!renderer||!camera||EXP||busy||playing||making||work||document.hidden)return;const j=hj(),k=key();if(k===lk&&j===last)return;
+ work=true;try{const now=count(),d=prev&&k===lk?Object.keys(now).filter(n=>now[n]!==prev[n]).map(n=>(now[n]>prev[n]?'+':'')+(now[n]-prev[n])+' '+n).join(', ')||'Chỉnh sửa':'Mở dự án';
+ const c=document.createElement('canvas');c.width=960;c.height=540;const g=c.getContext('2d');g.fillStyle='#15171e';g.fillRect(0,0,960,540);
+ const gv=gzG.visible;gzG.visible=false;renderer.render(tscene,camera);const src=renderer.domElement,f=Math.min(960/src.width,400/src.height);g.drawImage(src,(960-src.width*f)/2,0,src.width*f,src.height*f);gzG.visible=gv;
+ const s=sc(),rows=[...s.chars.map(x=>x.clips),...s.tracks.map(x=>x.items)].slice(0,8),W=940/Math.max(s.duration,1);
+ rows.forEach((r,i)=>r.forEach(b=>{g.fillStyle=['#e0607e','#4d7cd6','#d9a441','#5aa977'][i%4];g.fillRect(10+b.start*W,408+i*12,Math.max(b.dur*W-1,2),10)}));
+ g.fillStyle='#fff';g.font='18px sans-serif';g.fillText(new Date().toLocaleString('vi-VN')+' · '+s.name+' · '+d,10,526);
+ const img=await new Promise(r=>c.toBlob(r,'image/jpeg',.7));if(!img)return;await req((await store('readwrite')).add({p:k,at:Date.now(),img}));last=j;prev=now;lk=k}
+ catch(e){if(!warned){warned=true;cbToast('⚠ Không ghi được nhật ký sản xuất: '+e.message)}}finally{work=false}}
+setInterval(snapJ,4000);
+/* Đồng bộ nhật ký lên kho: journal/<id>/<giờ>.json, mỗi tệp tối đa 40 ảnh, chỉ gửi ảnh mới */
+const names=async id=>K.GH()?((await ghApi('journal/'+id,{ok404:true}))||[]).map(f=>f.name):(await K.listDir('journal/'+id).catch(()=>[])).map(f=>f.name);
+const all=async id=>req((await store('readonly')).index('p').getAll(id));
+const url=bl=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(bl)});
+async function up(id){const done=(await names(id)).map(n=>+n.split('-')[1].split('.')[0]),max=Math.max(0,...done),a=(await all(id)).filter(f=>f.at>max).sort((x,y)=>x.at-y.at);
+ for(let i=0;i<a.length;i+=40){const part=a.slice(i,i+40),text=JSON.stringify(await Promise.all(part.map(async f=>({at:f.at,img:await url(f.img)})))),path='journal/'+id+'/'+part[0].at+'-'+part[part.length-1].at+'.json';
+  gmsg('Đang lưu nhật ký sản xuất ('+(i+part.length)+'/'+a.length+' ảnh)…');
+  if(K.GH())await ghApi(path,{method:'PUT',body:{message:'Nhật ký sản xuất '+id,content:b64(text),branch:'main'}});else await K.ghPutText(path,text,'Nhật ký sản xuất')}
+ if(a.length)gmsg('✓ Đã lưu dự án và '+a.length+' ảnh nhật ký')}
+async function down(id){const have=new Set((await all(id)).map(f=>f.at));
+ for(const n of await names(id)){const[x,y]=n.split('.')[0].split('-').map(Number);if(have.has(x)&&have.has(y))continue;const path='journal/'+id+'/'+n;
+  const a=JSON.parse(K.GH()?await ghApi(path,{raw:true}):new TextDecoder().decode(await K.fetchRepoBytes(path)));
+  for(const f of a)if(!have.has(f.at)){const img=await(await fetch(f.img)).blob();await req((await store('readwrite')).add({p:id,at:f.at,img}));have.add(f.at)}}}
+const write0=pWrite;pWrite=async pr=>{const r=await write0(pr);try{if(P&&String(P.id)===String(pr.id))await snapJ();await up(String(pr.id))}catch(e){gmsg('Dự án đã lưu, nhưng nhật ký chưa lưu được: '+e.message,true)}return r};
+async function makeJ(){if(!P||making||EXP)return;await snapJ();try{await down(key())}catch(e){cbToast('Không tải được nhật ký từ kho: '+e.message)}const a=(await list()).sort((x,y)=>x.at-y.at);if(!a.length)return cbToast('Chưa có nhật ký cho dự án này.');
+ const type=['video/mp4','video/webm'].find(x=>window.MediaRecorder&&MediaRecorder.isTypeSupported(x));if(!type)return cbToast('Trình duyệt này không ghi được video.');
+ making=true;try{const c=document.createElement('canvas');c.width=960;c.height=540;const g=c.getContext('2d'),st=c.captureStream(30),mr=new MediaRecorder(st,{mimeType:type,videoBitsPerSecond:3e6}),parts=[],done=new Promise(r=>mr.onstop=r);mr.ondataavailable=e=>parts.push(e.data);mr.start();
+ for(let i=0;i<a.length;i++){const bm=await createImageBitmap(a[i].img),end=performance.now()+(i===a.length-1?2500:350);say('Đang tạo video quá trình '+(i+1)+'/'+a.length+' — giữ tab này mở');
+  while(performance.now()<end){g.drawImage(bm,0,0);g.fillStyle='#ffd166';g.fillRect(0,537,960*(i+1)/a.length,3);await new Promise(r=>setTimeout(r,33))}bm.close()}
+ mr.stop();await done;const u=document.createElement('a');u.href=URL.createObjectURL(new Blob(parts,{type}));u.download='qua-trinh-san-xuat.'+(type.includes('mp4')?'mp4':'webm');u.click();say('')}
+ catch(e){say('Lỗi tạo video: '+e.message)}finally{making=false}}
+const b=document.createElement('button');b.textContent='🎥 Quá trình';b.title='Xuất video quá trình sản xuất';b.onclick=makeJ;$('bExp').after(b);}
 </script></body></html>
 <style>
 #mList,#mBar,#mPlay,#mMsg{display:none}
