@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "lang-dem-trang-360-mye7hyek0nd",
+      "name": "lang dem trang 360",
+      "category": "bgimage",
+      "kind": "image",
+      "ext": "png",
+      "size": 5172839,
+      "path": "library/assets/bgimage/lang-dem-trang-360-mye7hyek0nd.png",
+      "thumbPath": "library/thumbnails/assets/lang-dem-trang-360-mye7hyek0nd.jpg",
+      "thumbnail": "./library/thumbnails/assets/lang-dem-trang-360-mye7hyek0nd.jpg",
+      "createdAt": "2027-01-02T09:15:37.764Z"
+    }
+  ]
+}
