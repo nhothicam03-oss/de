@@ -104,5 +104,19 @@
   "duck": 40,
   "fade": 2,
   "tracks": []
- }
+ },
+ "assets": [
+  {
+   "id": "jgkdslm5q",
+   "name": "Ghi âm 20:41:51.wav",
+   "type": "aud",
+   "dur": 2.97,
+   "mod": 1798810911278,
+   "keep": 1,
+   "sfx": 1,
+   "path": "projects/media/jgkdslm5q.wav",
+   "size": 285040,
+   "mime": "audio/wav"
+  }
+ ]
 }
